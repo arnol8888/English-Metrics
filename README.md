@@ -1,3 +1,52 @@
 # English Metrics
 
-Tu maestro de inglés para Windows: lecciones, ejercicios, vocabulario, gramática y exámenes de A1 a C2.
+Tu maestro de inglés para Windows: lecciones, ejercicios, vocabulario, gramática y exámenes de A1 a C2, en una app de escritorio en modo oscuro que funciona sin internet.
+
+## Qué incluye
+
+- **100 temas** del Marco Común Europeo, de A1 a C2 (20 A1 · 20 A2 · 18 B1 · 16 B2 · 14 C1 · 12 C2): gramática, vocabulario y habilidades (correos, presentaciones, lectura crítica, retórica…).
+- **Cada tema tiene** una lección con explicaciones en español, tablas y ejemplos traducidos; una lista de vocabulario con tarjetas; práctica guiada y un **examen final** (aprobado con 70 %).
+- **Ejercicios variados**: opción múltiple, completar huecos, ordenar palabras, relacionar parejas y dictado con audio (voz de Windows).
+- **Examen de nivel** al final de cada nivel y **prueba de ubicación** para saber por dónde empezar.
+- **Progreso guardado en tu equipo**: temas completados, calificaciones, racha de días, XP y palabras repasadas.
+- **Temario completo** consultable y buscador de vocabulario de todos los niveles.
+
+## Tecnología
+
+Electron + React + TypeScript (Vite). Electron empaqueta la app como un programa normal de Windows con instalador; React y TypeScript permiten una interfaz moderna y un contenido tipado que se valida con pruebas automáticas.
+
+## Desarrollo
+
+Requisitos: Node.js 20 o superior.
+
+```bash
+npm install
+npm run dev        # abre la app en modo desarrollo
+npm test           # valida el contenido y la lógica de calificación
+npm run typecheck  # revisa los tipos
+```
+
+## Crear el instalador de Windows
+
+```bash
+npm run dist
+```
+
+Genera en la carpeta `release/` un instalador (`English Metrics Setup x.y.z.exe`) y una versión portátil (`EnglishMetrics-Portable-x.y.z.exe`).
+
+GitHub Actions también construye el instalador en cada pull request y en cada cambio en `main`. Se descarga desde la pestaña **Actions** → la ejecución más reciente → **Artifacts** → `EnglishMetrics-Windows`.
+
+## Estructura
+
+```
+electron/          proceso principal de Electron
+src/content/       contenido del curso, un archivo por bloque de temas (a1 … c2)
+src/pages/         pantallas (inicio, niveles, tema, examen, progreso…)
+src/components/    lecciones, ejercicios, tarjetas
+src/lib/           calificación, exámenes, estadísticas, voz
+src/store/         progreso guardado (zustand)
+```
+
+## Agregar o editar temas
+
+Cada nivel está en `src/content/<nivel>/partN.ts`. Un tema necesita lección, vocabulario, al menos 8 ejercicios de práctica y 10 preguntas de examen. Ejecuta `npm test` después de editar: la prueba revisa que no falten huecos, que no haya preguntas repetidas y que cada tema esté completo.

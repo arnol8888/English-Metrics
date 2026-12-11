@@ -24,6 +24,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check Windows English voices
+        run: npm run test:tts
+
       - name: Build Windows installer
         run: npm run dist
 

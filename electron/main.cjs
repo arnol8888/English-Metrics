@@ -1,6 +1,24 @@
 // Electron main process for English Metrics
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
 const path = require('path');
+const { WinTts } = require('./tts-win.cjs');
+
+const winTts = new WinTts();
+
+// English voices that Windows has but Chromium can't see (OneCore voices)
+ipcMain.handle('tts:voices', async () => {
+  if (process.platform !== 'win32') return [];
+  try {
+    return await winTts.voices();
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle('tts:speak', async (_e, text, voiceId, rate) => {
+  const wav = await winTts.synthesize(String(text).slice(0, 2000), String(voiceId), Number(rate));
+  return new Uint8Array(wav);
+});
 
 const isDev = !!process.env.VITE_DEV_SERVER_URL;
 
@@ -53,6 +71,7 @@ if (!gotLock) {
     }
   });
   app.whenReady().then(createWindow);
+  app.on('before-quit', () => winTts.stop());
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
   });

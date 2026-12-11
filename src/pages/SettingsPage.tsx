@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Download, Play, Trash2, Upload } from 'lucide-react';
-import { loadVoices, speak } from '../lib/speech';
+import { RefreshCw } from 'lucide-react';
+import { pickVoice, speak, useEnglishVoices } from '../lib/speech';
+import { NoEnglishVoiceHelp } from '../components/VoiceNotice';
 import { useProgress } from '../store/progress';
 
 export default function SettingsPage() {
@@ -8,13 +10,9 @@ export default function SettingsPage() {
   const update = useProgress((s) => s.updateSettings);
   const reset = useProgress((s) => s.reset);
   const importData = useProgress((s) => s.importData);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const { voices, loading, refresh } = useEnglishVoices();
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    loadVoices().then(setVoices);
-  }, []);
 
   const exportData = () => {
     const { units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st } = useProgress.getState();
@@ -59,14 +57,20 @@ export default function SettingsPage() {
         <h2 style={{ margin: 0 }}>Voz y pronunciación</h2>
         <div className="field">
           <label>Voz en inglés</label>
-          <select className="select" value={settings.voiceURI ?? ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })}>
-            <option value="">Automática</option>
-            {voices.map((v) => (
-              <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>
-            ))}
-          </select>
-          {!voices.length && <div className="small muted">No se encontraron voces en inglés. En Windows puedes añadirlas en Configuración › Hora e idioma › Voz.</div>}
+          <div className="row" style={{ gap: 8 }}>
+            <select className="select" style={{ flex: 1 }} value={settings.voiceURI ?? ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })} disabled={!voices.length}>
+              <option value="">{voices.length ? `Automática (${pickVoice(voices)?.name})` : loading ? 'Buscando voces…' : 'Ninguna voz en inglés'}</option>
+              {voices.map((v) => (
+                <option key={v.key} value={v.key}>{v.name} ({v.lang})</option>
+              ))}
+            </select>
+            <button className="btn" title="Volver a buscar voces" onClick={() => refresh(true)} disabled={loading}>
+              <RefreshCw size={16} /> Buscar
+            </button>
+          </div>
+          <div className="small muted">Solo se usan voces en inglés, para que la pronunciación sea la correcta.</div>
         </div>
+        {!loading && !voices.length && <NoEnglishVoiceHelp />}
         <div className="field">
           <label>Velocidad: {settings.rate.toFixed(2)}×</label>
           <input type="range" min={0.5} max={1.4} step={0.05} value={settings.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />

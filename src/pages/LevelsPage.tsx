@@ -1,0 +1,45 @@
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
+import { LEVELS } from '../content';
+import { levelStats } from '../lib/stats';
+import { useProgress } from '../store/progress';
+import { LevelChip, ProgressBar } from '../components/ui';
+
+export default function LevelsPage() {
+  const units = useProgress((s) => s.units);
+  const levelExams = useProgress((s) => s.levelExams);
+  const navigate = useNavigate();
+  return (
+    <div className="page fade-in">
+      <h1>Niveles y temas</h1>
+      <p className="subtitle">Seis niveles según el Marco Común Europeo (MCER), del principiante absoluto a la maestría.</p>
+      <div className="grid grid-2">
+        {LEVELS.map((l) => {
+          const st = levelStats(l, units);
+          const exam = levelExams[l.id];
+          return (
+            <div key={l.id} className="card card-hover" onClick={() => navigate(`/level/${l.id}`)} style={{ borderTop: `3px solid ${l.color}` }}>
+              <div className="row" style={{ marginBottom: 12 }}>
+                <LevelChip id={l.id} color={l.color} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: 17 }}>{l.nameEs}</div>
+                  <div className="small muted">{l.name} · {l.units.length} temas</div>
+                </div>
+                {exam?.passedAt && <span className="badge badge-success"><CheckCircle2 size={13} /> Certificado</span>}
+              </div>
+              <p className="muted small" style={{ margin: '0 0 12px' }}>{l.description}</p>
+              <ul className="small" style={{ margin: '0 0 14px', paddingLeft: 18, color: 'var(--text-2)' }}>
+                {l.canDo.map((c) => <li key={c}>{c}</li>)}
+              </ul>
+              <div className="row-between small muted" style={{ marginBottom: 6 }}>
+                <span>{st.passed} de {st.total} aprobados</span>
+                <span>{Math.round(st.ratio * 100)}%</span>
+              </div>
+              <ProgressBar value={st.ratio} color={l.color} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -32,6 +32,12 @@ export interface Settings {
   name: string;
   /** Show Blu, the animated teacher. Missing means yes. */
   showTeacher?: boolean;
+  /** Sound effects for answers. Missing means on. */
+  sounds?: boolean;
+  /** 0..1. Missing means 0.6. */
+  soundVolume?: number;
+  /** Missing means dark. */
+  theme?: 'dark' | 'light';
 }
 
 interface State {

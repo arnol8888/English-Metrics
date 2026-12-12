@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, BookA, Compass, PenLine } from 'lucide-react';
 import { getLevel, getUnit } from '../content';
 import { useProgress } from '../store/progress';
 import { nextRecommended, nextStep, STEP_LABEL, unitSteps } from '../lib/stats';
 import { LevelChip, Stepper } from '../components/ui';
-import { TEACHER_NAME, Teacher } from '../components/Slime';
+import { BluStage, TEACHER_NAME } from '../components/Slime';
 
 function greeting() {
   const h = new Date().getHours();
@@ -24,11 +24,11 @@ export default function Dashboard() {
 
   if (!unit) {
     return (
-      <div className="page page-narrow home fade-in">
-        <Teacher mood="happy" size={150}>
+      <div className="page page-narrow home">
+        <BluStage mood="happy" size={200} className="home-stage">
           <div className="teacher-hello">¡Felicidades{name}!</div>
           Aprobaste todos los temas de A1 a C2. Puedes repasar cualquier tema o el vocabulario cuando quieras.
-        </Teacher>
+        </BluStage>
         <div className="home-card card">
           <button className="btn btn-primary btn-lg home-go" onClick={() => navigate('/vocab')}>
             Repasar vocabulario <ArrowRight size={18} />
@@ -45,8 +45,8 @@ export default function Dashboard() {
   const go = () => navigate(`/unit/${unit.id}/${stepId}`);
 
   return (
-    <div className="page page-narrow home fade-in">
-      <Teacher mood="happy" size={150}>
+    <div className="page page-narrow home">
+      <BluStage mood="idle" size={200} tassel={level.color} className="home-stage">
         <div className="teacher-hello">
           ¡{greeting()}{name}!
         </div>
@@ -55,9 +55,10 @@ export default function Dashboard() {
         ) : (
           <>Qué gusto verte. Hoy seguimos con <strong>{unit.titleEs}</strong>.</>
         )}
-      </Teacher>
+      </BluStage>
 
-      <div className="home-card card">
+      <div className="home-card card glass rise" style={{ animationDelay: '.15s' }}>
+        <div className="home-card-label">Tu misión de hoy</div>
         <div className="row" style={{ gap: 14 }}>
           <LevelChip id={level.id} color={level.color} size={48} />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -76,6 +77,16 @@ export default function Dashboard() {
             </button>
           )}
         </div>
+      </div>
+
+      <div className="home-quick rise" style={{ animationDelay: '.3s' }}>
+        <span className="muted small">¿Solo quieres practicar?</span>
+        <button className="chip-btn" onClick={() => navigate('/practice/vocab')}>
+          <BookA size={16} /> Vocabulario
+        </button>
+        <button className="chip-btn" onClick={() => navigate('/practice/grammar')}>
+          <PenLine size={16} /> Gramática
+        </button>
       </div>
     </div>
   );

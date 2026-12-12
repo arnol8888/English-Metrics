@@ -1,4 +1,5 @@
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ScrollTop from './components/ScrollTop';
 import Dashboard from './pages/Dashboard';
@@ -11,29 +12,64 @@ import PlacementPage from './pages/PlacementPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import SyllabusPage from './pages/SyllabusPage';
+import PracticePage from './pages/PracticePage';
 import { NoEnglishVoiceToast } from './components/VoiceNotice';
+import { useProgress } from './store/progress';
+
+/** Light or dark, from Ajustes. Dark is the default. */
+function useTheme() {
+  const theme = useProgress((s) => s.settings.theme ?? 'dark');
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const first = !root.dataset.theme;
+    root.dataset.theme = theme;
+    if (first) return;
+    root.classList.add('theme-fade');
+    const t = setTimeout(() => root.classList.remove('theme-fade'), 400);
+    return () => clearTimeout(t);
+  }, [theme]);
+}
+
+/** Pages fade and rise in when you move between sections. */
+function Screens() {
+  const { pathname } = useLocation();
+  const key = pathname.split('/').slice(0, 3).join('/');
+  return (
+    <div className="screen" key={key}>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/levels" element={<LevelsPage />} />
+        <Route path="/level/:levelId" element={<LevelPage />} />
+        <Route path="/level/:levelId/exam" element={<LevelExamPage />} />
+        <Route path="/unit/:unitId" element={<UnitPage />} />
+        <Route path="/unit/:unitId/:tab" element={<UnitPage />} />
+        <Route path="/vocab" element={<VocabPage />} />
+        <Route path="/practice" element={<PracticePage />} />
+        <Route path="/practice/:mode" element={<PracticePage />} />
+        <Route path="/placement" element={<PlacementPage />} />
+        <Route path="/progress" element={<ProgressPage />} />
+        <Route path="/syllabus" element={<SyllabusPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Dashboard />} />
+      </Routes>
+    </div>
+  );
+}
 
 export default function App() {
+  useTheme();
   return (
     <HashRouter>
       <div className="app">
+        <div className="aurora" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
         <Sidebar />
         <main className="main" id="main-scroll">
           <ScrollTop />
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/levels" element={<LevelsPage />} />
-            <Route path="/level/:levelId" element={<LevelPage />} />
-            <Route path="/level/:levelId/exam" element={<LevelExamPage />} />
-            <Route path="/unit/:unitId" element={<UnitPage />} />
-            <Route path="/unit/:unitId/:tab" element={<UnitPage />} />
-            <Route path="/vocab" element={<VocabPage />} />
-            <Route path="/placement" element={<PlacementPage />} />
-            <Route path="/progress" element={<ProgressPage />} />
-            <Route path="/syllabus" element={<SyllabusPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<Dashboard />} />
-          </Routes>
+          <Screens />
         </main>
         <NoEnglishVoiceToast />
       </div>

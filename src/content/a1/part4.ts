@@ -178,7 +178,7 @@ export const part4: Unit[] = [
       mc('— ___ you like a sandwich? — Yes, please.', ['Would', 'Do', 'Are', 'Does']),
       mc("I'd like ___ Paris one day.", ['to visit', 'visiting', 'visit', 'visits']),
       fill('Do you ___ cooking? — Yes, I love it.', ['like', 'enjoy']),
-      fill("I don't ___ waiting. I'm patient. (no me importa)", 'mind'),
+      fill("I ___ cats. They're my favourite animal. (me encantan)", 'love'),
       fill('My ___ food is pizza. (favorito)', ['favourite', 'favorite']),
       match([
         ['love', 'encantar'],
@@ -511,7 +511,7 @@ export const part4: Unit[] = [
         ['Which', 'Cuál'],
       ]),
       order('What time does the train leave?', '¿A qué hora sale el tren?'),
-      listen('The museum opens at ten in the morning.'),
+      listen('The museum opens at ten.'),
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, CheckCircle2, CircleAlert, Flame, RotateCcw, X, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Flame, Lightbulb, RotateCcw, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
 import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
 import { PASS_MARK } from '../lib/exams';
@@ -14,6 +14,7 @@ import { BluStage, Slime, TEACHER_NAME, moodFor, reactionFor, teacherLine, type 
 import Burst from './Burst';
 import { useProgress } from '../store/progress';
 import { answerSfx, sfx } from '../lib/sfx';
+import { HINT_DELAYS, hintFor } from '../lib/hints';
 
 /** What Blu says before each kind of exercise. */
 const COACH_LINE: Record<Exercise['type'], string> = {
@@ -98,6 +99,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const seed = useMemo(() => Math.floor(Math.random() * 1e9) + round, [round]);
   const [react, setReact] = useState<Reaction | null>(null);
   const [streak, setStreak] = useState(0);
+  const [hint, setHint] = useState<0 | 1 | 2>(0);
 
   const showTeacher = useProgress((st) => st.settings.showTeacher !== false);
   const ex = exercises[i];
@@ -133,12 +135,32 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     } else {
       const st = credit === 1 ? streak + 1 : 0;
       setStreak(st);
-      setReact({ type: reactionFor(credit), n });
-      sfx(answerSfx(credit));
+      setReact({ type: given ? reactionFor(credit) : 'nod', n });
+      sfx(given ? answerSfx(credit) : 'tap');
       if (st >= 3 && st % 3 === 0) setTimeout(() => sfx('streak'), 380);
     }
     if (isExam) next(all);
     else setSubmitted(true);
+  };
+
+  // Blu offers a hint when a practice question takes a while. Never in exams.
+  useEffect(() => {
+    setHint(0);
+    if (isExam || done) return;
+    const timers = HINT_DELAYS.map((ms, k) =>
+      setTimeout(() => {
+        setHint((h) => (h > k ? h : ((k + 1) as 1 | 2)));
+        sfx('tap');
+      }, ms),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [i, round, isExam, done]);
+
+  const askHint = () => {
+    if (isExam || submitted) return;
+    sfx('tap');
+    setHint((h) => (h < 2 ? ((h + 1) as 1 | 2) : h));
+    setReact({ type: 'nod', n: (react?.n ?? 0) + 1 });
   };
 
   useEffect(() => {
@@ -192,10 +214,15 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   };
 
   const feedbackOn = submitted && !isExam && !!last;
-  const coachMood: SlimeMood = feedbackOn ? moodFor(last.credit) : 'think';
+  const skipped = feedbackOn && !last.given;
+  const coachMood: SlimeMood = skipped ? 'idle' : feedbackOn ? moodFor(last.credit) : 'think';
   const coachText: ReactNode = isExam ? (
     <>
       <strong>Modo examen.</strong> Responde con calma: verás tus resultados al final.
+    </>
+  ) : skipped ? (
+    <>
+      <strong>No pasa nada.</strong> Mira la respuesta: la próxima vez la sabrás.
     </>
   ) : feedbackOn ? (
     last.credit === 1 && streak >= 3 ? (
@@ -205,9 +232,17 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     ) : (
       <strong>{last.credit === 1 ? teacherLine(1, seed + i) : last.credit ? '¡Casi! Medio punto.' : teacherLine(0, seed + i)}</strong>
     )
+  ) : hint > 0 ? (
+    <>
+      <span className="coach-hint-label">
+        <Lightbulb size={14} /> Pista {hint === 2 ? '2' : ''}
+      </span>
+      {hintFor(ex, hint as 1 | 2)}
+    </>
   ) : (
     COACH_LINE[ex.type]
   );
+  const canHint = !isExam && !submitted && hint < 2;
 
   return (
     <div className="exercise-shell">
@@ -226,21 +261,41 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
       <div className={`coach-layout${showTeacher ? '' : ' solo'}`}>
         {showTeacher && (
           <aside className="coach-blu">
-            <div className={`coach-bubble ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} key={`${round}-${i}-${feedbackOn}`}>
+            <div
+              className={`coach-bubble ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : hint ? 'hint' : ''}`}
+              key={`${round}-${i}-${feedbackOn}-${hint}`}
+            >
               <div className="coach-name">{TEACHER_NAME}</div>
               {coachText}
             </div>
             <div className="coach-stage">
               <div className={`coach-aura ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} aria-hidden />
-              <Slime mood={coachMood} size={150} track reaction={react} />
+              <button className="slime-btn" onClick={canHint ? askHint : () => sfx('boing')} title={canHint ? 'Pídele una pista a Blu' : TEACHER_NAME}>
+                <Slime mood={coachMood} size={150} track reaction={react} />
+              </button>
               {feedbackOn && last.credit === 1 && <Burst fire={react?.n ?? 1} count={18} spread={0.55} />}
             </div>
+            {canHint && (
+              <button className="hint-btn" onClick={askHint}>
+                <Lightbulb size={15} /> {hint ? 'Otra pista' : 'Pedir una pista'}
+              </button>
+            )}
           </aside>
         )}
         <div className="exercise-card ex-enter" key={`${round}-${i}`}>
           <div className="exercise-head">
             <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
+            {!showTeacher && canHint && (
+              <button className="hint-btn" onClick={askHint}>
+                <Lightbulb size={15} /> Pista
+              </button>
+            )}
           </div>
+          {!showTeacher && hint > 0 && !submitted && (
+            <div className="tip" style={{ marginTop: 0, marginBottom: 12 }}>
+              <Lightbulb size={16} /> {hintFor(ex, hint as 1 | 2)}
+            </div>
+          )}
           {ex.type === 'mc' && <MCQ ex={ex} {...props} />}
           {ex.type === 'fill' && <Fill ex={ex} {...props} />}
           {ex.type === 'order' && <Order ex={ex} {...props} />}
@@ -252,7 +307,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
               {last.credit === 1 ? <CheckCircle2 color="var(--success)" /> : last.credit ? <CircleAlert color="var(--warning)" /> : <XCircle color="var(--danger)" />}
               <div style={{ flex: 1 }}>
                 <div className="feedback-title">
-                  {last.credit === 1 ? '¡Correcto!' : last.credit ? 'Medio punto' : 'No exactamente'}
+                  {last.credit === 1 ? '¡Correcto!' : last.credit ? 'Medio punto' : skipped ? 'La dejaste en blanco' : 'No exactamente'}
                 </div>
                 {last.credit === 0.5 && <div className="small">La respuesta es correcta, pero tiene un error de ortografía.</div>}
                 {last.credit !== 1 && (
@@ -357,6 +412,7 @@ function ResultScreen({
                 )}
                 <div>
                   <div className="small muted">{e.type === 'listen' ? 'Dictado' : e.type === 'order' ? 'Ordenar' : e.type === 'match' ? 'Parejas' : rich(e.q)}</div>
+                  {a && !a.given && <div className="muted">En blanco: aún no lo sabías</div>}
                   {a?.given &&
                     (a.credit === 0.5 ? (
                       <div style={{ color: 'var(--warning-text)' }}>Escribiste: {a.given} · medio punto</div>

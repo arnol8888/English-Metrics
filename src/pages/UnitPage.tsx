@@ -11,6 +11,7 @@ import { PASS_MARK } from '../lib/exams';
 import { LevelChip, Stepper, pct } from '../components/ui';
 import { Teacher } from '../components/Slime';
 import { STEP_LABEL, unitSteps, type StepId } from '../lib/stats';
+import { easyFirst } from '../lib/difficulty';
 
 export default function UnitPage() {
   const { unitId = '', tab = 'lesson' } = useParams();
@@ -81,7 +82,7 @@ export default function UnitPage() {
       {current === 'practice' && (
         <ExerciseRunner
           key={`p-${unit.id}`}
-          exercises={unit.practice}
+          exercises={easyFirst(unit.practice)}
           mode="practice"
           onFinish={(r) => recordPractice(unit.id, r.score, r.correct)}
           onExit={() => go('lesson')}
@@ -179,7 +180,7 @@ function ExamTab({
   return (
     <ExerciseRunner
       key={`e-${unitId}`}
-      exercises={unit.exam}
+      exercises={easyFirst(unit.exam)}
       mode="exam"
       title={`Examen · ${unit.titleEs}`}
       onFinish={(r) => onFinish(r.score)}

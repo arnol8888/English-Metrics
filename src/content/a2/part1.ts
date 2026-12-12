@@ -172,7 +172,7 @@ export const part1: Unit[] = [
         ['break', 'broke'],
         ['steal', 'stole'],
       ]),
-      order('I was driving to work when I saw the accident.', 'Iba manejando al trabajo cuando vi el accidente.'),
+      order('I was driving when I saw the accident.', 'Iba manejando cuando vi el accidente.'),
       listen('It was raining when we left the house.'),
     ],
     exam: [

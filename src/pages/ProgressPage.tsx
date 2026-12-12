@@ -5,7 +5,7 @@ import { getLevel, getUnit, LEVELS } from '../content';
 import { levelStats, overallStats } from '../lib/stats';
 import { PASS_MARK } from '../lib/exams';
 import { addDays, liveStreak, today, useProgress } from '../store/progress';
-import { LevelChip, ProgressBar, Ring, pct } from '../components/ui';
+import { CountUp, LevelChip, ProgressBar, Ring, pct } from '../components/ui';
 
 const DAY_NAMES = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
@@ -39,10 +39,10 @@ export default function ProgressPage() {
       <p className="subtitle">Tus números, tu racha y tus exámenes. Todo se guarda en este equipo.</p>
 
       <div className="grid grid-4 mb">
-        <StatCard icon={<Target size={20} />} color="#7c5cff" value={`${todayXp}/${s.settings.dailyGoal}`} label="XP de hoy (meta diaria)" />
-        <StatCard icon={<Flame size={20} />} color="#ff9f43" value={liveStreak(s.streak)} label="Días seguidos" />
-        <StatCard icon={<GraduationCap size={20} />} color="#9b7bff" value={s.xp} label="Puntos de experiencia" />
-        <StatCard icon={<BookOpen size={20} />} color="#3fb6ff" value={Object.keys(s.cards).length} label="Palabras en repaso" />
+        <StatCard icon={<Target size={20} />} color="#7c5cff" value={<><CountUp value={todayXp} />/{s.settings.dailyGoal}</>} label="XP de hoy (meta diaria)" />
+        <StatCard icon={<Flame size={20} />} color="#ff9f43" value={<CountUp value={liveStreak(s.streak)} />} label="Días seguidos" />
+        <StatCard icon={<GraduationCap size={20} />} color="#9b7bff" value={<CountUp value={s.xp} />} label="Puntos de experiencia" />
+        <StatCard icon={<BookOpen size={20} />} color="#3fb6ff" value={<CountUp value={Object.keys(s.cards).length} />} label="Palabras en repaso" />
       </div>
 
       <div className="card mb">

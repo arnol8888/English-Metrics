@@ -1,5 +1,5 @@
 import { Check, Volume2 } from 'lucide-react';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { speak } from '../lib/speech';
 import { useProgress } from '../store/progress';
 
@@ -110,4 +110,32 @@ export function Stepper({
       })}
     </ol>
   );
+}
+
+/** A number that counts up from zero when it first appears, and rolls to each new value. */
+export function CountUp({ value, ms = 900 }: { value: number; ms?: number }) {
+  const [v, setV] = useState(0);
+  const shown = useRef(0);
+  useEffect(() => {
+    const calm =
+      document.documentElement.dataset.motion === 'soft' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const from = shown.current;
+    if (calm || from === value) {
+      shown.current = value;
+      setV(value);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      shown.current = from + (value - from) * (1 - Math.pow(1 - k, 3));
+      setV(shown.current);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <>{Math.round(v)}</>;
 }

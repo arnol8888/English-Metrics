@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ScrollTop from './components/ScrollTop';
@@ -15,6 +15,7 @@ import SyllabusPage from './pages/SyllabusPage';
 import PracticePage from './pages/PracticePage';
 import { NoEnglishVoiceToast } from './components/VoiceNotice';
 import { useProgress } from './store/progress';
+import { startMotion } from './lib/motion';
 
 /** Light or dark, from Ajustes. Dark is the default. */
 function useTheme() {
@@ -28,6 +29,15 @@ function useTheme() {
     const t = setTimeout(() => root.classList.remove('theme-fade'), 400);
     return () => clearTimeout(t);
   }, [theme]);
+}
+
+/** Full or soft motion, from Ajustes. */
+function useMotion() {
+  const motion = useProgress((s) => s.settings.motion ?? 'full');
+  useLayoutEffect(() => {
+    document.documentElement.dataset.motion = motion;
+  }, [motion]);
+  useEffect(() => startMotion(), []);
 }
 
 /** Pages fade and rise in when you move between sections. */
@@ -58,6 +68,7 @@ function Screens() {
 
 export default function App() {
   useTheme();
+  useMotion();
   return (
     <HashRouter>
       <div className="app">

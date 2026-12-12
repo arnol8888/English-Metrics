@@ -5,6 +5,7 @@ import { ALL_UNITS, LEVEL_IDS } from '../content';
 import Flashcards, { type Card } from '../components/Flashcards';
 import { SpeakButton } from '../components/ui';
 import { cardKey, today, unitStatus, useProgress } from '../store/progress';
+import { subCardKey, useSubtitles } from '../store/subtitles';
 
 function norm(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -26,9 +27,20 @@ export default function VocabPage() {
     [],
   );
 
+  // Words the learner saved from their own subtitles go into the same review boxes.
+  const episodes = useSubtitles((s) => s.episodes);
+  const fromSubs = useMemo(
+    () =>
+      episodes.flatMap((e) =>
+        Object.entries(e.saved).map(([k, w]) => ({ key: subCardKey(e.id, k), en: w.word, es: w.es || 'Mira la frase del capítulo', ex: w.ex, tag: e.title })),
+      ),
+    [episodes],
+  );
+
   const d = today();
-  const due = all.filter((c) => cards[c.key] && cards[c.key].due <= d);
-  const fresh = all.filter((c) => !cards[c.key] && unitStatus(units[c.unitId]) !== 'new');
+  const due = [...all, ...fromSubs].filter((c) => cards[c.key] && cards[c.key].due <= d);
+  const freshSubs = fromSubs.filter((c) => !cards[c.key]);
+  const fresh = [...freshSubs, ...all.filter((c) => !cards[c.key] && unitStatus(units[c.unitId]) !== 'new')];
   const learned = all.filter((c) => (cards[c.key]?.box ?? 0) >= 3).length;
 
   const filtered = useMemo(() => {
@@ -65,7 +77,7 @@ export default function VocabPage() {
           </div>
           <div className="card stat">
             <div className="stat-value">{fresh.length}</div>
-            <div className="stat-label">Nuevas de los temas que empezaste</div>
+            <div className="stat-label">{freshSubs.length ? `Nuevas de tus temas y ${freshSubs.length} de tus subtítulos` : 'Nuevas de los temas que empezaste'}</div>
             <button className="btn mt" disabled={!fresh.length} onClick={() => setSession(fresh.slice(0, 20))}>
               Aprender 20 nuevas
             </button>

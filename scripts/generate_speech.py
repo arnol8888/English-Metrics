@@ -1,4 +1,6 @@
-"""Records every sentence in texts.json with the Kokoro-82M English voice (Apache-2.0).
+"""Records every sentence in texts.json with the Kokoro-82M English voices (Apache-2.0).
+
+Course sentences use the main voice. Blu's lines carry their own "voice" and "speed".
 
 Usage: python scripts/generate_speech.py .speech/texts.json public/speech
 
@@ -35,7 +37,7 @@ def main() -> None:
     pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     for n, it in enumerate(todo, 1):
         chunks = []
-        for _, _, audio in pipeline(it["text"], voice=VOICE, speed=1.0):
+        for _, _, audio in pipeline(it["text"], voice=it.get("voice", VOICE), speed=it.get("speed", 1.0)):
             if audio is None:
                 continue
             if hasattr(audio, "detach"):

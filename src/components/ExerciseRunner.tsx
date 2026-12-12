@@ -10,11 +10,12 @@ import Order from './exercises/Order';
 import Match from './exercises/Match';
 import Listen from './exercises/Listen';
 import { ProgressBar } from './ui';
-import { BluStage, Slime, TEACHER_NAME, moodFor, reactionFor, teacherLine, type Reaction, type SlimeMood } from './Slime';
+import { BluSaid, BluStage, Slime, TEACHER_NAME, moodFor, reactionFor, teacherLine, type Reaction, type SlimeMood } from './Slime';
 import Burst from './Burst';
 import { useProgress } from '../store/progress';
 import { answerSfx, sfx } from '../lib/sfx';
 import { HINT_DELAYS, hintFor } from '../lib/hints';
+import { bluLine, bluSpeak, useBluTalking, type BluCue, type BluLine } from '../lib/bluVoice';
 
 /** What Blu says before each kind of exercise. */
 const COACH_LINE: Record<Exercise['type'], string> = {
@@ -100,11 +101,21 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const [react, setReact] = useState<Reaction | null>(null);
   const [streak, setStreak] = useState(0);
   const [hint, setHint] = useState<0 | 1 | 2>(0);
+  // What Blu said out loud for this question, shown at the top of the bubble
+  const [said, setSaid] = useState<BluLine | null>(null);
+  const bluTalking = useBluTalking();
 
   const showTeacher = useProgress((st) => st.settings.showTeacher !== false);
   const ex = exercises[i];
   const isExam = mode === 'exam';
   const last = answers[i];
+
+  const say = (cue: BluCue, delay = 0) => {
+    if (!showTeacher) return;
+    const line = bluLine(cue);
+    setSaid(line);
+    setTimeout(() => bluSpeak(line), delay);
+  };
 
   const finish = (all: Answer[]) => {
     const correct = points(all);
@@ -137,7 +148,9 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
       setStreak(st);
       setReact({ type: given ? reactionFor(credit) : 'nod', n });
       sfx(given ? answerSfx(credit) : 'tap');
-      if (st >= 3 && st % 3 === 0) setTimeout(() => sfx('streak'), 380);
+      const streakNow = st >= 3 && st % 3 === 0;
+      if (streakNow) setTimeout(() => sfx('streak'), 380);
+      say(!given ? 'skip' : streakNow ? 'streak' : credit === 1 ? 'correct' : credit > 0 ? 'close' : 'wrong', streakNow ? 900 : 420);
     }
     if (isExam) next(all);
     else setSubmitted(true);
@@ -146,11 +159,13 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   // Blu offers a hint when a practice question takes a while. Never in exams.
   useEffect(() => {
     setHint(0);
+    setSaid(null);
     if (isExam || done) return;
     const timers = HINT_DELAYS.map((ms, k) =>
       setTimeout(() => {
         setHint((h) => (h > k ? h : ((k + 1) as 1 | 2)));
         sfx('tap');
+        if (k === 0) say('hint', 250);
       }, ms),
     );
     return () => timers.forEach(clearTimeout);
@@ -159,6 +174,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const askHint = () => {
     if (isExam || submitted) return;
     sfx('tap');
+    if (hint === 0) say('hint', 250);
     setHint((h) => (h < 2 ? ((h + 1) as 1 | 2) : h));
     setReact({ type: 'nod', n: (react?.n ?? 0) + 1 });
   };
@@ -266,12 +282,13 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
               key={`${round}-${i}-${feedbackOn}-${hint}`}
             >
               <div className="coach-name">{TEACHER_NAME}</div>
+              {said && !isExam && (feedbackOn || hint > 0) && <BluSaid line={said} />}
               {coachText}
             </div>
             <div className="coach-stage">
               <div className={`coach-aura ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} aria-hidden />
               <button className="slime-btn" onClick={canHint ? askHint : () => sfx('boing')} title={canHint ? 'Pídele una pista a Blu' : TEACHER_NAME}>
-                <Slime mood={coachMood} size={150} track reaction={react} />
+                <Slime mood={bluTalking && coachMood === 'think' ? 'talk' : coachMood} size={150} track reaction={react} />
               </button>
               {feedbackOn && last.credit === 1 && <Burst fire={react?.n ?? 1} count={18} spread={0.55} />}
             </div>
@@ -361,6 +378,7 @@ function ResultScreen({
   const resultMood: SlimeMood = good ? 'happy' : score >= 0.5 ? 'close' : 'sad';
   const result: RunResult = { score, correct, total: exercises.length };
   const shown = useCountUp(Math.round(score * 100));
+  const [said] = useState(() => bluLine(isExam ? (passed ? 'passed' : 'failed') : score >= 0.8 ? 'great' : score >= 0.5 ? 'good' : 'retry'));
   const message = isExam
     ? passed
       ? '¡Aprobado! Dominas este tema. Sigue con el siguiente.'
@@ -376,7 +394,7 @@ function ResultScreen({
       <div className={`card result-hero result-in${good ? ' good' : ''}`}>
         {good && <Burst fire={1} count={44} />}
         {showTeacher ? (
-          <BluStage mood={resultMood} size={150} reaction={{ type: good ? 'jump' : 'nod', n: 1 }} tips={false}>
+          <BluStage mood={resultMood} size={150} reaction={{ type: good ? 'jump' : 'nod', n: 1 }} tips={false} say={said} sayDelay={1300}>
             {message}
           </BluStage>
         ) : (

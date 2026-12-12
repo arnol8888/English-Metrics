@@ -36,6 +36,8 @@ export interface Settings {
   sounds?: boolean;
   /** 0..1. Missing means 0.6. */
   soundVolume?: number;
+  /** Blu says short English lines out loud. On unless turned off. */
+  bluVoice?: boolean;
   /** Missing means dark. */
   theme?: 'dark' | 'light';
   /** 'soft' keeps the app calm: no tilt, ripples or scroll effects. */

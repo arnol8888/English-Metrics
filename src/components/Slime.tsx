@@ -3,6 +3,8 @@ import { useSpeaking } from '../lib/speech';
 import { useProgress } from '../store/progress';
 import { eyeOffset, watchPointer } from '../lib/look';
 import { sfx } from '../lib/sfx';
+import { Volume2 } from 'lucide-react';
+import { bluLine, bluSay, bluSpeak, useBluTalking, type BluCue, type BluLine } from '../lib/bluVoice';
 
 /**
  * Blu, the English Metrics teacher: an original round blue slime with big eyes,
@@ -190,7 +192,9 @@ export function Teacher({
   reaction?: Reaction | null;
 }) {
   const show = useProgress((s) => s.settings.showTeacher !== false);
-  const speaking = useSpeaking();
+  const audioOn = useSpeaking();
+  const bluOn = useBluTalking();
+  const speaking = audioOn || bluOn;
   const [poke, setPoke] = useState<Reaction | null>(null);
   if (!show) return children ? <div className={`teacher-bubble alone${compact ? ' compact' : ''}`} style={style}>{children}</div> : null;
   const shown: SlimeMood = speaking && (mood === 'idle' || mood === 'think') ? 'talk' : mood;
@@ -200,7 +204,9 @@ export function Teacher({
         className="slime-btn"
         onClick={() => {
           sfx('boing');
-          setPoke({ type: 'squish', n: (poke?.n ?? 0) + 1 });
+          const n = (poke?.n ?? 0) + 1;
+          setPoke({ type: 'squish', n });
+          setTimeout(() => bluSay('poke', n), 220);
         }}
         title={`Hola, soy ${TEACHER_NAME}`}
         aria-label={`${TEACHER_NAME}, tu maestro`}
@@ -240,6 +246,8 @@ export function BluStage({
   children,
   tips = true,
   className = '',
+  say,
+  sayDelay = 450,
 }: {
   mood?: SlimeMood;
   size?: number;
@@ -250,8 +258,22 @@ export function BluStage({
   /** Show a tip in the bubble when Blu is clicked. */
   tips?: boolean;
   className?: string;
+  /** Something Blu says out loud in English when the stage appears. */
+  say?: BluCue | BluLine;
+  /** Milliseconds to wait before saying it, so it doesn't talk over a sound. */
+  sayDelay?: number;
 }) {
-  const speaking = useSpeaking();
+  const audioOn = useSpeaking();
+  const bluOn = useBluTalking();
+  const speaking = audioOn || bluOn;
+  const [said, setSaid] = useState<BluLine | null>(() => (say ? (typeof say === 'string' ? bluLine(say) : say) : null));
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => bluSpeak(said), sayDelay);
+    return () => clearTimeout(t);
+    // Say it once, when the stage appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [poke, setPoke] = useState<Reaction | null>(null);
   const [tip, setTip] = useState<number | null>(null);
   const start = useMemo(() => Math.floor(Math.random() * BLU_TIPS.length), []);
@@ -268,12 +290,16 @@ export function BluStage({
     const n = (poke?.n ?? 0) + 1;
     setPoke({ type: n % 3 === 0 ? 'spin' : 'squish', n });
     if (tips) setTip((t) => ((t ?? start) + 1) % BLU_TIPS.length);
+    const line = bluLine('poke', n);
+    setSaid(line);
+    setTimeout(() => bluSpeak(line), 220);
   };
 
   return (
     <div className={`blu-stage ${className}`} style={{ '--blu-size': `${size}px` } as CSSProperties}>
       {(children || tip !== null) && (
         <div className="stage-bubble bubble-in" key={tip ?? 'main'}>
+          {said && <BluSaid line={said} />}
           {tip !== null ? (
             <>
               <div className="stage-tip-label">Consejo de {TEACHER_NAME}</div>
@@ -314,3 +340,17 @@ export function teacherLine(credit: number, seed: number) {
 export const moodFor = (credit: number): SlimeMood => (credit === 1 ? 'happy' : credit > 0 ? 'close' : 'sad');
 
 export const reactionFor = (credit: number): SlimeReaction => (credit === 1 ? 'jump' : credit > 0 ? 'wobble' : 'shake');
+
+/** What Blu just said in English, with its Spanish meaning. Click to hear it again. */
+export function BluSaid({ line }: { line: BluLine }) {
+  const translate = useProgress((s) => s.settings.showTranslations !== false);
+  return (
+    <button className="blu-said" onClick={() => bluSpeak(line, true)} title="Escuchar otra vez">
+      <Volume2 size={15} className="blu-said-icon" />
+      <span className="blu-said-text">
+        <span className="blu-said-en" lang="en">{line.en}</span>
+        {translate && <span className="blu-said-es">{line.es}</span>}
+      </span>
+    </button>
+  );
+}

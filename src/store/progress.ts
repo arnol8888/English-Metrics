@@ -38,6 +38,8 @@ export interface Settings {
   soundVolume?: number;
   /** Missing means dark. */
   theme?: 'dark' | 'light';
+  /** 'soft' keeps the app calm: no tilt, ripples or scroll effects. */
+  motion?: 'full' | 'soft';
 }
 
 interface State {

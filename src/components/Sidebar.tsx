@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { BarChart3, BookOpen, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sun } from 'lucide-react';
 import { ALL_UNITS } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
 import { Slime } from './Slime';
-import { ProgressBar } from './ui';
+import { CountUp, ProgressBar } from './ui';
 
 type NavItem = { to: string; label: string; icon: typeof Home; end?: boolean };
 
@@ -34,6 +34,13 @@ function normalizeSearch(s: string) {
 export default function Sidebar() {
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => liveStreak(s.streak));
+  // The XP number gives a little hop each time you earn points.
+  const [bump, setBump] = useState(0);
+  const prevXp = useRef(xp);
+  useEffect(() => {
+    if (xp > prevXp.current) setBump((b) => b + 1);
+    prevXp.current = xp;
+  }, [xp]);
   const todayXp = useProgress((s) => s.activity[today()] ?? 0);
   const goal = useProgress((s) => s.settings.dailyGoal);
   const theme = useProgress((s) => s.settings.theme ?? 'dark');
@@ -124,12 +131,12 @@ export default function Sidebar() {
         <div className="row-between">
           <div className="row" style={{ gap: 8 }}>
             <Flame size={18} color="var(--orange)" />
-            <strong>{streak}</strong>
+            <strong><CountUp value={streak} /></strong>
             <span className="muted small">{streak === 1 ? 'día' : 'días'}</span>
           </div>
           <div className="row" style={{ gap: 8 }}>
             <GraduationCap size={18} color="var(--accent-text)" />
-            <strong>{xp}</strong>
+            <strong className={bump ? `xp-num bump-${bump % 2}` : 'xp-num'}><CountUp value={xp} /></strong>
             <span className="muted small">XP</span>
           </div>
         </div>

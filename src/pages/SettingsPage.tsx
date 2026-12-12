@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, Moon, Play, Sun, Trash2, Upload } from 'lucide-react';
+import { Download, Feather, Moon, Play, Sparkles, Sun, Trash2, Upload } from 'lucide-react';
 import { sfx, type Sfx } from '../lib/sfx';
 import { RefreshCw } from 'lucide-react';
 import { BUILTIN_VOICE, speak, useEnglishVoices } from '../lib/speech';
@@ -82,6 +82,25 @@ export default function SettingsPage() {
                 onClick={() => update({ theme: t })}
               >
                 {t === 'dark' ? <Moon size={16} /> : <Sun size={16} />} {t === 'dark' ? 'Oscuro' : 'Claro'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Animaciones</div>
+            <div className="small muted">Completas: luces, relieve y transiciones. Suaves: solo lo esencial, para una app más tranquila.</div>
+          </div>
+          <div className="segmented" role="radiogroup" aria-label="Animaciones">
+            {(['full', 'soft'] as const).map((m) => (
+              <button
+                key={m}
+                role="radio"
+                aria-checked={(settings.motion ?? 'full') === m}
+                className={(settings.motion ?? 'full') === m ? 'on' : ''}
+                onClick={() => update({ motion: m })}
+              >
+                {m === 'full' ? <Sparkles size={16} /> : <Feather size={16} />} {m === 'full' ? 'Completas' : 'Suaves'}
               </button>
             ))}
           </div>

@@ -28,6 +28,7 @@ export const LEVELS: Level[] = [
     description: 'Te comunicas en situaciones cotidianas: viajes, compras, planes y experiencias.',
     canDo: [
       'Contar historias en pasado',
+      'Moverte por la ciudad, en el hotel, el restaurante y al teléfono',
       'Comparar cosas y personas',
       'Hablar de planes y del futuro',
       'Dar consejos y hablar de obligaciones',
@@ -45,6 +46,7 @@ export const LEVELS: Level[] = [
       'Hablar de situaciones hipotéticas',
       'Repetir lo que dijo otra persona',
       'Escribir correos y textos conectados',
+      'Dar tu opinión, quejarte y defenderte en una entrevista',
     ],
     color: '#4f8dff',
     units: b1,

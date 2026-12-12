@@ -4,7 +4,7 @@ Tu maestro de inglés para Windows: lecciones, ejercicios, vocabulario, gramáti
 
 ## Qué incluye
 
-- **100 temas** del Marco Común Europeo, de A1 a C2 (20 A1 · 20 A2 · 18 B1 · 16 B2 · 14 C1 · 12 C2): gramática, vocabulario y habilidades (correos, presentaciones, lectura crítica, retórica…).
+- **139 temas** del Marco Común Europeo, de A1 a C2 (26 A1 · 27 A2 · 25 B1 · 23 B2 · 20 C1 · 18 C2), con el temario de los libros de las academias: gramática, vocabulario por temas, lenguaje funcional (cafetería, hotel, teléfono, quejas, entrevistas, presentaciones, negociación), pronunciación y escritura (correos, currículum, ensayos, textos académicos).
 - **Cada tema tiene** una lección con explicaciones en español, tablas y ejemplos traducidos; una lista de vocabulario con tarjetas; práctica guiada y un **examen final** (aprobado con 70 %).
 - **Ejercicios variados**: opción múltiple, completar huecos, ordenar palabras, relacionar parejas y dictado con audio.
 - **Blu, tu maestro animado**: un slime azul original que te saluda, presenta cada tema, mueve la boca mientras suena el audio en inglés y reacciona a tus respuestas. Se puede ocultar en Ajustes.

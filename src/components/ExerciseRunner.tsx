@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, Trophy, X, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
 import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
 import { PASS_MARK } from '../lib/exams';
@@ -10,6 +10,8 @@ import Order from './exercises/Order';
 import Match from './exercises/Match';
 import Listen from './exercises/Listen';
 import { ProgressBar } from './ui';
+import { Slime, Teacher, moodFor, teacherLine, type SlimeMood } from './Slime';
+import { useProgress } from '../store/progress';
 
 export const KIND_LABEL: Record<Exercise['type'], string> = {
   mc: 'Elige la respuesta correcta',
@@ -45,8 +47,8 @@ interface Props {
   /** Called after every answer (index, credit: 1, 0.5 or 0). */
   onAnswer?: (index: number, credit: Credit) => void;
   onExit?: () => void;
-  /** Extra buttons on the result screen. */
-  resultActions?: ReactNode;
+  /** Extra buttons on the result screen, or a function of the result. */
+  resultActions?: ReactNode | ((r: RunResult) => ReactNode);
   passMark?: number;
 }
 
@@ -63,6 +65,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const [done, setDone] = useState(false);
   const seed = useMemo(() => Math.floor(Math.random() * 1e9) + round, [round]);
 
+  const showTeacher = useProgress((st) => st.settings.showTeacher !== false);
   const ex = exercises[i];
   const isExam = mode === 'exam';
   const last = answers[i];
@@ -124,14 +127,13 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     const score = correct / exercises.length;
     const passed = score >= passMark;
     const wrong = exercises.map((e, k) => ({ e, a: answers[k] })).filter((x) => x.a?.credit !== 1);
+    const good = isExam ? passed : score >= 0.8;
+    const resultMood: SlimeMood = good ? 'happy' : score >= 0.5 ? 'close' : 'sad';
+    const result: RunResult = { score, correct, total: exercises.length };
     return (
       <div className="exercise-shell fade-in">
         <div className="card result-hero pop">
-          {isExam ? (
-            passed ? <Trophy size={44} color="#ffb84d" /> : <RotateCcw size={40} color="#ff8fa4" />
-          ) : (
-            <CheckCircle2 size={44} color="#3ddc97" />
-          )}
+          {showTeacher && <Slime mood={resultMood} size={120} />}
           <div className={`result-score ${passed ? 'grad-text' : ''}`} style={!passed ? { color: '#ff8fa4' } : undefined}>
             {Math.round(score * 100)}%
           </div>
@@ -154,7 +156,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             <button className="btn" onClick={restart}>
               <RotateCcw size={16} /> Repetir
             </button>
-            {resultActions}
+            {typeof resultActions === 'function' ? resultActions(result) : resultActions}
           </div>
         </div>
 
@@ -212,7 +214,10 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
       </div>
       {title && <div className="muted small" style={{ marginBottom: 8 }}>{title}</div>}
       <div className="exercise-card fade-in" key={`${round}-${i}`}>
-        <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
+        <div className="exercise-head">
+          <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
+          <Teacher mood={submitted && !isExam && last ? moodFor(last.credit) : 'think'} size={76} />
+        </div>
         {ex.type === 'mc' && <MCQ ex={ex} {...props} />}
         {ex.type === 'fill' && <Fill ex={ex} {...props} />}
         {ex.type === 'order' && <Order ex={ex} {...props} />}
@@ -224,7 +229,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             {last.credit === 1 ? <CheckCircle2 color="#3ddc97" /> : last.credit ? <CircleAlert color="#ffb84d" /> : <XCircle color="#ff5c7a" />}
             <div style={{ flex: 1 }}>
               <div className="feedback-title">
-                {last.credit === 1 ? '¡Correcto!' : last.credit ? '¡Casi! Medio punto' : 'No exactamente'}
+                {last.credit === 1 ? teacherLine(1, seed + i) : last.credit ? '¡Casi! Medio punto' : `No exactamente. ${teacherLine(0, seed + i)}`}
               </div>
               {last.credit === 0.5 && <div className="small">La respuesta es correcta, pero tiene un error de ortografía.</div>}
               {last.credit !== 1 && (
@@ -237,9 +242,12 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
               )}
               {'explain' in ex && ex.explain && <div className="small" style={{ marginTop: 4, color: 'var(--text-2)' }}>{rich(ex.explain)}</div>}
             </div>
-            <button className="btn btn-primary" onClick={() => next()}>
-              Continuar <ArrowRight size={16} />
-            </button>
+            <div className="feedback-next">
+              <button className="btn btn-primary" onClick={() => next()}>
+                Continuar <ArrowRight size={16} />
+              </button>
+              <span className="kbd-hint">o pulsa Enter</span>
+            </div>
           </div>
         )}
       </div>

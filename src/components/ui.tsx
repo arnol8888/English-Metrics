@@ -1,4 +1,4 @@
-import { Volume2 } from 'lucide-react';
+import { Check, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { speak } from '../lib/speech';
 import { useProgress } from '../store/progress';
@@ -66,4 +66,42 @@ export function LevelChip({ id, color, size = 44 }: { id: string; color: string;
 
 export function pct(v: number) {
   return `${Math.round(v * 100)}%`;
+}
+
+/** Numbered steps of a topic: Lección → Vocabulario → Práctica → Examen. */
+export function Stepper({
+  steps,
+  current,
+  onSelect,
+  size = 'md',
+}: {
+  steps: { id: string; label: string; done: boolean }[];
+  current?: string;
+  onSelect?: (id: string) => void;
+  size?: 'sm' | 'md';
+}) {
+  return (
+    <ol className={`stepper stepper-${size}`}>
+      {steps.map((s, i) => {
+        const cls = `step${s.done ? ' done' : ''}${s.id === current ? ' current' : ''}`;
+        const inner = (
+          <>
+            <span className="step-dot">{s.done ? <Check size={size === 'sm' ? 12 : 15} strokeWidth={3} /> : i + 1}</span>
+            <span className="step-label">{s.label}</span>
+          </>
+        );
+        return (
+          <li key={s.id} className={cls}>
+            {onSelect ? (
+              <button type="button" onClick={() => onSelect(s.id)} aria-current={s.id === current ? 'step' : undefined}>
+                {inner}
+              </button>
+            ) : (
+              <div>{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }

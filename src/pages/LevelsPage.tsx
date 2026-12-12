@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CheckCircle2, ListTree } from 'lucide-react';
 import { LEVELS } from '../content';
 import { levelStats } from '../lib/stats';
 import { useProgress } from '../store/progress';
@@ -11,8 +11,13 @@ export default function LevelsPage() {
   const navigate = useNavigate();
   return (
     <div className="page fade-in">
-      <h1>Niveles y temas</h1>
-      <p className="subtitle">Seis niveles según el Marco Común Europeo (MCER), del principiante absoluto a la maestría.</p>
+      <div className="row-between" style={{ alignItems: 'flex-start' }}>
+        <div>
+          <h1>Niveles y temas</h1>
+          <p className="subtitle">Seis niveles según el Marco Común Europeo (MCER), del principiante absoluto a la maestría. Elige uno para ver sus temas.</p>
+        </div>
+        <Link to="/syllabus" className="btn btn-sm btn-ghost"><ListTree size={16} /> Ver temario completo</Link>
+      </div>
       <div className="grid grid-2">
         {LEVELS.map((l) => {
           const st = levelStats(l, units);

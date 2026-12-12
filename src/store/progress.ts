@@ -5,6 +5,7 @@ import { PASS_MARK } from '../lib/exams';
 
 export interface UnitProgress {
   lessonDone: boolean;
+  vocabDone?: boolean;
   practiceBest: number; // 0..1
   examBest: number; // 0..1
   examAttempts: number;
@@ -29,6 +30,8 @@ export interface Settings {
   showTranslations: boolean;
   dailyGoal: number; // XP per day
   name: string;
+  /** Show Blu, the animated teacher. Missing means yes. */
+  showTeacher?: boolean;
 }
 
 interface State {
@@ -45,6 +48,7 @@ interface State {
 
   addXp: (n: number) => void;
   markLesson: (unitId: string) => void;
+  markVocab: (unitId: string) => void;
   recordPractice: (unitId: string, score: number, correct: number) => void;
   recordExam: (unitId: string, score: number) => void;
   recordLevelExam: (level: LevelId, score: number) => void;
@@ -106,6 +110,12 @@ export const useProgress = create<State>()(
         if (u.lessonDone) return;
         set((s) => ({ units: { ...s.units, [unitId]: { ...u, lessonDone: true } } }));
         get().addXp(10);
+      },
+
+      markVocab: (unitId) => {
+        const u = get().units[unitId] ?? emptyUnit();
+        if (u.vocabDone) return;
+        set((s) => ({ units: { ...s.units, [unitId]: { ...u, vocabDone: true } } }));
       },
 
       recordPractice: (unitId, score, correct) => {

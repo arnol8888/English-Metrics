@@ -1,9 +1,23 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { BookOpen, Flame, GraduationCap, Target } from 'lucide-react';
 import { getLevel, getUnit, LEVELS } from '../content';
 import { levelStats, overallStats } from '../lib/stats';
 import { PASS_MARK } from '../lib/exams';
-import { useProgress } from '../store/progress';
+import { addDays, liveStreak, today, useProgress } from '../store/progress';
 import { LevelChip, ProgressBar, Ring, pct } from '../components/ui';
+
+const DAY_NAMES = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
+function StatCard({ icon, color, value, label }: { icon: ReactNode; color: string; value: ReactNode; label: string }) {
+  return (
+    <div className="card stat">
+      <div className="stat-icon" style={{ background: `${color}22`, color }}>{icon}</div>
+      <div className="stat-value">{value}</div>
+      <div className="stat-label">{label}</div>
+    </div>
+  );
+}
 
 export default function ProgressPage() {
   const s = useProgress();
@@ -11,11 +25,37 @@ export default function ProgressPage() {
   const history = [...s.history].reverse().slice(0, 25);
   const exams = Object.values(s.units).filter((u) => u.examAttempts > 0);
   const avg = exams.length ? exams.reduce((n, u) => n + u.examBest, 0) / exams.length : 0;
+  const todayXp = s.activity[today()] ?? 0;
+  const week = Array.from({ length: 7 }, (_, k) => {
+    const d = addDays(today(), k - 6);
+    const [y, m, dd] = d.split('-').map(Number);
+    return { d, xp: s.activity[d] ?? 0, name: DAY_NAMES[new Date(y, m - 1, dd).getDay()] };
+  });
+  const maxXp = Math.max(s.settings.dailyGoal, ...week.map((w) => w.xp));
 
   return (
     <div className="page fade-in">
       <h1>Mi progreso</h1>
-      <p className="subtitle">Todo se guarda en este equipo.</p>
+      <p className="subtitle">Tus números, tu racha y tus exámenes. Todo se guarda en este equipo.</p>
+
+      <div className="grid grid-4 mb">
+        <StatCard icon={<Target size={20} />} color="#7c5cff" value={`${todayXp}/${s.settings.dailyGoal}`} label="XP de hoy (meta diaria)" />
+        <StatCard icon={<Flame size={20} />} color="#ff9f43" value={liveStreak(s.streak)} label="Días seguidos" />
+        <StatCard icon={<GraduationCap size={20} />} color="#9b7bff" value={s.xp} label="Puntos de experiencia" />
+        <StatCard icon={<BookOpen size={20} />} color="#3fb6ff" value={Object.keys(s.cards).length} label="Palabras en repaso" />
+      </div>
+
+      <div className="card mb">
+        <h2>Esta semana</h2>
+        <div className="activity-bars">
+          {week.map((w) => (
+            <div key={w.d} className="activity-bar" title={`${w.xp} XP`}>
+              <div style={{ height: `${(w.xp / maxXp) * 80}%`, opacity: w.xp ? 1 : 0.25 }} />
+              <span>{w.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="grid grid-3 mb">
         <div className="card row">

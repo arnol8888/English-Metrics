@@ -465,7 +465,7 @@ export const part3: Unit[] = [
         ['in case', 'por si acaso'],
         ['when', 'cuando'],
       ]),
-      order("What will you do if you don't get the job?", '¿Qué harás si no consigues el trabajo?'),
+      order('What will you do if it rains?', '¿Qué harás si llueve?'),
       listen("If you finish early, you can go home."),
     ],
   },

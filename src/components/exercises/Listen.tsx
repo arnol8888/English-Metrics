@@ -53,6 +53,9 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
       />
       {!locked && (
         <div className="exercise-actions">
+          <button className="btn btn-ghost" onClick={() => onSubmit(0, '')} title="Deja la pregunta en blanco y pierdes el punto">
+            Aún no lo sé
+          </button>
           <button className="btn btn-primary" disabled={!val.trim()} onClick={submit}>
             {checkLabel}
           </button>

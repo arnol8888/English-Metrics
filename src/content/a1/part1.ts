@@ -71,7 +71,7 @@ export const part1: Unit[] = [
       mc('¿Cómo se pregunta "¿Cómo te llamas?"', ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?']),
       fill("Hi! My ___ is Carlos.", 'name'),
       fill('How ___ you? — Fine, thanks.', 'are'),
-      fill("— How do you ___ your name? — M-A-R-I-A.", 'spell'),
+      fill("— How do you ___ your name? (deletreas) — M-A-R-I-A.", 'spell'),
       match([
         ['Hello', 'Hola'],
         ['Goodbye', 'Adiós'],
@@ -80,7 +80,7 @@ export const part1: Unit[] = [
         ['Sorry', 'Lo siento'],
       ]),
       order("What's your name?", '¿Cómo te llamas?'),
-      mc('La letra **E** en inglés suena como…', ['/i:/ (como "i" larga)', '/ai/ (como "ai")', '/e/ (como en español)', '/ei/ (como "ei")']),
+      mc('La letra **E** en inglés suena como la letra española…', ['i (como en "sí")', 'ai (como en "hay")', 'e (como en "mesa")', 'ei (como en "rey")']),
       listen('Nice to meet you.'),
     ],
     exam: [
@@ -178,8 +178,8 @@ export const part1: Unit[] = [
       mc('¿Qué día va después de *Tuesday*?', ['Wednesday', 'Thursday', 'Monday', 'Friday']),
       mc('¿Cómo dices "Tengo 30 años"?', ["I'm thirty years old.", 'I have thirty years.', 'I have thirty years old.', 'I am thirty years.']),
       fill('How ___ are you? — I\'m 18.', 'old'),
-      fill('December is the ___ month of the year. (12.º)', 'twelfth'),
-      fill('Saturday and Sunday are the ___.', 'weekend'),
+      mc('December is the ___ month of the year. (12.º)', ['twelfth', 'twelve', 'twentieth', 'twoth']),
+      fill('Saturday and Sunday are the ___. (fin de semana)', 'weekend'),
       match([
         ['12', 'twelve'],
         ['20', 'twenty'],
@@ -198,7 +198,7 @@ export const part1: Unit[] = [
       mc('¿Cuál está bien escrito?', ['Monday', 'monday', 'MONDAY day', 'Mondey']),
       fill("I ___ 40 years old.", ['am', "'m"]),
       fill('The day after Thursday is ___.', 'Friday'),
-      fill('There are seven days in a ___.', 'week'),
+      fill('There are seven days in a ___. (semana)', 'week'),
       fill('65 = sixty-___', 'five'),
       match([
         ['first', '1st'],
@@ -207,7 +207,7 @@ export const part1: Unit[] = [
         ['fifth', '5th'],
       ]),
       order('How old is your brother?', '¿Cuántos años tiene tu hermano?'),
-      listen('My birthday is on the second of July.'),
+      listen('My birthday is in July.'),
     ],
   },
   {

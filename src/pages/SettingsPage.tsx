@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Download, Play, Trash2, Upload } from 'lucide-react';
 import { RefreshCw } from 'lucide-react';
-import { pickVoice, speak, useEnglishVoices } from '../lib/speech';
-import { NoEnglishVoiceHelp } from '../components/VoiceNotice';
+import { BUILTIN_VOICE, speak, useEnglishVoices } from '../lib/speech';
+import { EXTRA_SPOKEN } from '../lib/speechKey';
 import { useProgress } from '../store/progress';
 
 export default function SettingsPage() {
@@ -58,25 +58,24 @@ export default function SettingsPage() {
         <div className="field">
           <label>Voz en inglés</label>
           <div className="row" style={{ gap: 8 }}>
-            <select className="select" style={{ flex: 1 }} value={settings.voiceURI ?? ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })} disabled={!voices.length}>
-              <option value="">{voices.length ? `Automática (${pickVoice(voices)?.name})` : loading ? 'Buscando voces…' : 'Ninguna voz en inglés'}</option>
+            <select className="select" style={{ flex: 1 }} value={settings.voiceURI && settings.voiceURI !== BUILTIN_VOICE ? settings.voiceURI : ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })}>
+              <option value="">Voz natural de English Metrics (recomendada)</option>
               {voices.map((v) => (
-                <option key={v.key} value={v.key}>{v.name} ({v.lang})</option>
+                <option key={v.key} value={v.key}>Windows: {v.name} ({v.lang})</option>
               ))}
             </select>
-            <button className="btn" title="Volver a buscar voces" onClick={() => refresh(true)} disabled={loading}>
+            <button className="btn" title="Volver a buscar voces de Windows" onClick={() => refresh(true)} disabled={loading}>
               <RefreshCw size={16} /> Buscar
             </button>
           </div>
-          <div className="small muted">Solo se usan voces en inglés, para que la pronunciación sea la correcta.</div>
+          <div className="small muted">La voz natural viene incluida en la app y funciona sin internet. Las voces de Windows son opcionales.</div>
         </div>
-        {!loading && !voices.length && <NoEnglishVoiceHelp />}
         <div className="field">
           <label>Velocidad: {settings.rate.toFixed(2)}×</label>
           <input type="range" min={0.5} max={1.4} step={0.05} value={settings.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
         </div>
         <div>
-          <button className="btn" onClick={() => speak('Hello! Welcome to English Metrics. Let’s learn English together.', { voiceURI: settings.voiceURI, rate: settings.rate })}>
+          <button className="btn" onClick={() => speak(EXTRA_SPOKEN[0], { voiceURI: settings.voiceURI, rate: settings.rate })}>
             <Play size={16} /> Probar voz
           </button>
         </div>

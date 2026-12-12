@@ -1,0 +1,61 @@
+"""Records every sentence in texts.json with the Kokoro-82M English voice (Apache-2.0).
+
+Usage: python scripts/generate_speech.py .speech/texts.json public/speech
+
+Files already in the output folder are kept, so a cached run only records new sentences.
+Files for sentences that are no longer in the course are deleted.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from kokoro import KPipeline
+
+VOICE = "af_heart"  # natural American English voice
+SAMPLE_RATE = 24000
+
+
+def main() -> None:
+    texts_path, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    items = json.loads(texts_path.read_text(encoding="utf-8"))
+    wanted = {f"{it['key']}.ogg" for it in items}
+
+    for stale in out_dir.glob("*.ogg"):
+        if stale.name not in wanted:
+            stale.unlink()
+
+    todo = [it for it in items if not (out_dir / f"{it['key']}.ogg").exists()]
+    print(f"{len(items)} sentences, {len(todo)} to record", flush=True)
+    if not todo:
+        return
+
+    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    for n, it in enumerate(todo, 1):
+        chunks = []
+        for _, _, audio in pipeline(it["text"], voice=VOICE, speed=1.0):
+            if audio is None:
+                continue
+            if hasattr(audio, "detach"):
+                audio = audio.detach().cpu().numpy()
+            chunks.append(np.asarray(audio, dtype=np.float32).reshape(-1))
+        if not chunks:
+            print(f"  no audio for: {it['text']!r}", flush=True)
+            continue
+        audio = np.concatenate(chunks)
+        pad = np.zeros(int(0.08 * SAMPLE_RATE), dtype=np.float32)  # short silence at both ends
+        audio = np.concatenate([pad, audio, pad])
+        sf.write(out_dir / f"{it['key']}.ogg", audio, SAMPLE_RATE, format="OGG", subtype="OPUS")
+        if n % 100 == 0 or n == len(todo):
+            print(f"  {n}/{len(todo)}", flush=True)
+
+    missing = [it["text"] for it in items if not (out_dir / f"{it['key']}.ogg").exists()]
+    if missing:
+        print(f"{len(missing)} sentences have no audio, e.g. {missing[:5]}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

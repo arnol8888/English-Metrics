@@ -17,7 +17,9 @@
     "typecheck": "tsc --noEmit",
     "dist": "npm run build && electron-builder --win --publish never",
     "dist:dir": "npm run build && electron-builder --win --dir --publish never",
-    "test:tts": "node scripts/tts-smoke.cjs"
+    "test:tts": "node scripts/tts-smoke.cjs",
+    "speech:texts": "tsx scripts/export-speech-texts.ts .speech/texts.json",
+    "speech:generate": "python scripts/generate_speech.py .speech/texts.json public/speech"
   },
   "build": {
     "appId": "com.englishmetrics.app",
@@ -74,6 +76,7 @@
     "cross-env": "^10.1.0",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",

@@ -1081,3 +1081,20 @@ h3 { font-size: 16px; margin: 0 0 8px; }
   .subs-hero { grid-template-columns: 1fr; }
   .sub-words { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------------- Written pronunciation */
+.pron {
+  display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .2px; line-height: 1.35;
+  color: var(--accent-text); background: var(--accent-soft); padding: 1px 8px 1px 6px; border-radius: 99px;
+  cursor: help; animation: pron-in .35s var(--ease-out) both;
+}
+.pron svg { flex: none; opacity: .75; }
+.pron-ipa { font-family: 'Segoe UI', 'Lucida Sans Unicode', 'Arial Unicode MS', sans-serif; font-weight: 500; }
+.pron-lg { font-size: 16px; padding: 3px 12px 3px 9px; }
+.pron-line { display: flex; margin-top: 4px; font-size: 13px; font-weight: 500; white-space: normal; }
+.vocab-item .pron { margin: 2px 0 3px; }
+.sub-word-head .pron { font-size: 12px; }
+.pron-sample { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; color: var(--text-2); }
+[data-theme='light'] .pron { color: var(--accent); }
+@keyframes pron-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }

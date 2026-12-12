@@ -38,6 +38,8 @@ export interface Settings {
   soundVolume?: number;
   /** Blu says short English lines out loud. On unless turned off. */
   bluVoice?: boolean;
+  /** Written pronunciation: 'es' respelled for Spanish speakers (default), 'ipa', or 'off'. */
+  pronunciation?: 'es' | 'ipa' | 'off';
   /** Missing means dark. */
   theme?: 'dark' | 'light';
   /** 'soft' keeps the app calm: no tilt, ripples or scroll effects. */

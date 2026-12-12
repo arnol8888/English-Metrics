@@ -68,3 +68,11 @@ src/store/         progreso guardado (zustand)
 ## Agregar o editar temas
 
 Cada nivel está en `src/content/<nivel>/partN.ts`. Un tema necesita lección, vocabulario, al menos 8 ejercicios de práctica y 10 preguntas de examen. Ejecuta `npm test` después de editar: la prueba revisa que no falten huecos, que no haya preguntas repetidas y que cada tema esté completo.
+
+## Pronunciación escrita
+
+Debajo de cada palabra y de cada frase de los subtítulos se ve cómo suena, escrita para hispanohablantes (`I'm fine` → `aim fain`) o en IPA, según se elija en **Ajustes**. Sale del [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict) de Carnegie Mellon University (inglés de Estados Unidos, licencia BSD de 2 cláusulas, aviso completo en `THIRD_PARTY_NOTICES.md`). El archivo comprimido `src/data/pron.txt` se genera con:
+
+```bash
+node scripts/build-pronunciation.mjs ruta/al/cmudict.js
+```

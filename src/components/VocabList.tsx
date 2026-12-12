@@ -1,4 +1,5 @@
 import type { VocabItem } from '../content/types';
+import Pron from './Pron';
 import { SpeakButton } from './ui';
 
 export default function VocabList({ items }: { items: VocabItem[] }) {
@@ -9,6 +10,7 @@ export default function VocabList({ items }: { items: VocabItem[] }) {
           <SpeakButton text={v.en} />
           <div>
             <div className="vocab-en">{v.en}</div>
+            <Pron text={v.en} />
             <div className="vocab-es">{v.es}</div>
             {v.ex && <div className="vocab-ex">{v.ex}</div>}
           </div>

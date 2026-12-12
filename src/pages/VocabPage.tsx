@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Brain, Search } from 'lucide-react';
 import { ALL_UNITS, LEVEL_IDS } from '../content';
 import Flashcards, { type Card } from '../components/Flashcards';
+import Pron from '../components/Pron';
 import { SpeakButton } from '../components/ui';
 import { cardKey, today, unitStatus, useProgress } from '../store/progress';
 import { subCardKey, useSubtitles } from '../store/subtitles';
@@ -106,6 +107,7 @@ export default function VocabPage() {
                 <SpeakButton text={c.en} />
                 <div>
                   <div className="vocab-en">{c.en}</div>
+                  <Pron text={c.en} />
                   <div className="vocab-es">{c.es}</div>
                   {c.ex && <div className="vocab-ex">{c.ex}</div>}
                   <Link to={`/unit/${c.unitId}/vocab`} className="small muted">{c.tag}</Link>

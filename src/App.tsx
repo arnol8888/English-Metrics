@@ -7,6 +7,8 @@ import LevelsPage from './pages/LevelsPage';
 import LevelPage from './pages/LevelPage';
 import UnitPage from './pages/UnitPage';
 import LevelExamPage from './pages/LevelExamPage';
+import SubtitlesPage from './pages/SubtitlesPage';
+import SubtitleEpisodePage from './pages/SubtitleEpisodePage';
 import VocabPage from './pages/VocabPage';
 import PlacementPage from './pages/PlacementPage';
 import ProgressPage from './pages/ProgressPage';
@@ -56,6 +58,9 @@ function Screens() {
         <Route path="/vocab" element={<VocabPage />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice/:mode" element={<PracticePage />} />
+        <Route path="/subtitles" element={<SubtitlesPage />} />
+        <Route path="/subtitles/:id" element={<SubtitleEpisodePage />} />
+        <Route path="/subtitles/:id/:tab" element={<SubtitleEpisodePage />} />
         <Route path="/placement" element={<PlacementPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/syllabus" element={<SyllabusPage />} />

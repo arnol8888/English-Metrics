@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BarChart3, BookOpen, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sun } from 'lucide-react';
+import { BarChart3, BookOpen, Captions, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sun } from 'lucide-react';
 import { ALL_UNITS } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
 import { Slime } from './Slime';
@@ -16,6 +16,7 @@ const groups: { title: string; links: NavItem[] }[] = [
       { to: '/levels', label: 'Niveles y temas', icon: Layers },
       { to: '/practice', label: 'Práctica libre', icon: Dumbbell },
       { to: '/vocab', label: 'Vocabulario', icon: BookOpen },
+      { to: '/subtitles', label: 'Subtítulos', icon: Captions },
     ],
   },
   {

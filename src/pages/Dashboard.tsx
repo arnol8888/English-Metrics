@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookA, Compass, PenLine } from 'lucide-react';
 import { getLevel, getUnit } from '../content';
@@ -5,6 +6,7 @@ import { useProgress } from '../store/progress';
 import { nextRecommended, nextStep, STEP_LABEL, unitSteps } from '../lib/stats';
 import { LevelChip, Stepper } from '../components/ui';
 import { BluStage, TEACHER_NAME } from '../components/Slime';
+import type { BluCue } from '../lib/bluVoice';
 
 function greeting() {
   const h = new Date().getHours();
@@ -13,6 +15,8 @@ function greeting() {
   return 'Buenas noches';
 }
 
+let greeted = false;
+
 /** The home screen: Blu's greeting and one clear next step. Charts and numbers live in "Mi progreso". */
 export default function Dashboard() {
   const s = useProgress();
@@ -20,6 +24,12 @@ export default function Dashboard() {
   const last = s.lastUnit ? getUnit(s.lastUnit) : undefined;
   const unit = last && !s.units[last.id]?.passedAt ? last : nextRecommended(s.units, s.placement?.level);
   const isNew = s.xp === 0 && !s.placement;
+  // Blu says hello out loud once each time the app opens
+  const [hello] = useState<BluCue | undefined>(() => {
+    if (greeted) return undefined;
+    greeted = true;
+    return isNew ? 'hello' : 'welcomeBack';
+  });
   const name = s.settings.name ? `, ${s.settings.name}` : '';
 
   if (!unit) {
@@ -46,7 +56,7 @@ export default function Dashboard() {
 
   return (
     <div className="page page-narrow home">
-      <BluStage mood="idle" size={200} tassel={level.color} className="home-stage">
+      <BluStage mood="idle" size={200} tassel={level.color} className="home-stage" say={hello}>
         <div className="teacher-hello">
           ¡{greeting()}{name}!
         </div>

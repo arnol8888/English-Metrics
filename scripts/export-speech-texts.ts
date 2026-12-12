@@ -4,6 +4,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ALL_UNITS } from '../src/content';
 import { EXTRA_SPOKEN, speechKey, spokenText } from '../src/lib/speechKey';
+import { BLU_ALL, bluKey } from '../src/lib/bluLines';
+
+/** Blu's own voice: warm and a little brighter than the course voice. */
+const BLU_VOICE = { voice: 'af_bella', speed: 1.05 };
 
 const out = process.argv[2] ?? '.speech/texts.json';
 const texts = new Set<string>(EXTRA_SPOKEN);
@@ -13,12 +17,14 @@ for (const u of ALL_UNITS) {
   for (const e of [...u.practice, ...u.exam]) if (e.type === 'listen') texts.add(e.text);
 }
 
-const items = new Map<string, string>();
+type Item = { key: string; text: string; voice?: string; speed?: number };
+const items = new Map<string, Item>();
 for (const t of texts) {
   const text = spokenText(t);
-  if (text) items.set(speechKey(t), text);
+  if (text) items.set(speechKey(t), { key: speechKey(t), text });
 }
-const list = [...items].map(([key, text]) => ({ key, text })).sort((a, b) => a.key.localeCompare(b.key));
+for (const l of BLU_ALL) items.set(bluKey(l.en), { key: bluKey(l.en), text: spokenText(l.en), ...BLU_VOICE });
+const list = [...items.values()].sort((a, b) => a.key.localeCompare(b.key));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(list, null, 1) + '\n');
 console.log(`${list.length} sentences → ${out}`);

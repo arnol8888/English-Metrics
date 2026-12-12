@@ -4,6 +4,7 @@ import { sfx, type Sfx } from '../lib/sfx';
 import { RefreshCw } from 'lucide-react';
 import { BUILTIN_VOICE, speak, useEnglishVoices } from '../lib/speech';
 import { EXTRA_SPOKEN } from '../lib/speechKey';
+import { bluLine, bluSpeak } from '../lib/bluVoice';
 import { useProgress } from '../store/progress';
 
 export default function SettingsPage() {
@@ -119,6 +120,22 @@ export default function SettingsPage() {
             aria-label="Efectos de sonido"
             onClick={() => update({ sounds: settings.sounds === false })}
           />
+        </div>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Voz de Blu</div>
+            <div className="small muted">Blu te habla en inglés: te saluda, te felicita, te anima y te avisa cuando hay una pista.</div>
+          </div>
+          <div className="row" style={{ gap: 10 }}>
+            <button className="btn btn-sm" onClick={() => bluSpeak(bluLine('hello'), true)}>
+              <Play size={14} /> Escuchar
+            </button>
+            <button
+              className={`switch${settings.bluVoice !== false ? ' on' : ''}`}
+              aria-label="Voz de Blu"
+              onClick={() => update({ bluVoice: settings.bluVoice === false })}
+            />
+          </div>
         </div>
         <div className="field">
           <label>Volumen: {Math.round((settings.soundVolume ?? 0.6) * 100)}%</label>

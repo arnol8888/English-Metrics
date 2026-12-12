@@ -1,5 +1,5 @@
 import { LEVELS } from '../content';
-import type { Level } from '../content/types';
+import type { Level, Unit } from '../content/types';
 import type { UnitProgress } from '../store/progress';
 
 export function levelStats(level: Level, units: Record<string, UnitProgress>) {
@@ -26,4 +26,25 @@ export function nextRecommended(units: Record<string, UnitProgress>, fromLevel?:
     if (u) return u;
   }
   return undefined;
+}
+
+export type StepId = 'lesson' | 'vocab' | 'practice' | 'exam';
+export const STEP_LABEL: Record<StepId, string> = { lesson: 'Lección', vocab: 'Vocabulario', practice: 'Práctica', exam: 'Examen' };
+
+/** The steps of a topic in order, each marked done. A later step done counts the earlier ones as done. */
+export function unitSteps(unit: Unit, p?: UnitProgress): { id: StepId; label: string; done: boolean }[] {
+  const ids: StepId[] = ['lesson', ...(unit.vocab?.length ? (['vocab'] as StepId[]) : []), 'practice', 'exam'];
+  const own: Record<StepId, boolean> = {
+    lesson: !!p?.lessonDone,
+    vocab: !!p?.vocabDone,
+    practice: (p?.practiceBest ?? 0) > 0,
+    exam: !!p?.passedAt || (p?.examAttempts ?? 0) > 0,
+  };
+  return ids.map((id, i) => ({ id, label: STEP_LABEL[id], done: ids.slice(i).some((x) => own[x]) && (id !== 'exam' || !!p?.passedAt) }));
+}
+
+/** The step to do next in a topic, or 'done' once its exam is passed. */
+export function nextStep(unit: Unit, p?: UnitProgress): StepId | 'done' {
+  if (p?.passedAt) return 'done';
+  return unitSteps(unit, p).find((s) => !s.done)?.id ?? 'exam';
 }

@@ -51,6 +51,17 @@ export default function SettingsPage() {
           </div>
           <button className={`switch${settings.showTranslations ? ' on' : ''}`} onClick={() => update({ showTranslations: !settings.showTranslations })} />
         </div>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Mostrar a Blu, tu maestro</div>
+            <div className="small muted">El slime azul que te saluda, explica cada tema y reacciona a tus respuestas.</div>
+          </div>
+          <button
+            className={`switch${settings.showTeacher !== false ? ' on' : ''}`}
+            aria-label="Mostrar a Blu"
+            onClick={() => update({ showTeacher: settings.showTeacher === false })}
+          />
+        </div>
       </div>
 
       <div className="card stack mb" style={{ gap: 18 }}>

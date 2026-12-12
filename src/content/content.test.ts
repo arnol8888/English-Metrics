@@ -120,3 +120,9 @@ describe('exams', () => {
     expect(placementResult([...all('A1', true), ...all('A2', true), ...all('B1', true), ...all('B2', false)])).toBe('B2');
   });
 });
+
+describe('inserted topics', () => {
+  it('every level keeps all its topics in order with no gaps', () => {
+    for (const l of LEVELS) expect(l.units.every(Boolean), l.id).toBe(true);
+  });
+});

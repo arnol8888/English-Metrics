@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Award, BookMarked, CheckCircle2, ChevronRight, MessageSquare, Puzzle } from 'lucide-react';
 import { CATEGORY_LABEL, getLevel } from '../content';
 import type { UnitCategory } from '../content/types';
-import { levelStats } from '../lib/stats';
+import { levelStats, unitSteps } from '../lib/stats';
 import { unitStatus, useProgress } from '../store/progress';
 import { LevelChip, ProgressBar, pct } from '../components/ui';
 
@@ -16,10 +16,15 @@ export default function LevelPage() {
   const navigate = useNavigate();
   if (!level) return <div className="page">Nivel no encontrado.</div>;
   const st = levelStats(level, units);
+  const nextId = level.units.find((u) => !units[u.id]?.passedAt)?.id;
 
   return (
     <div className="page fade-in">
-      <Link to="/levels" className="small muted">← Niveles</Link>
+      <nav className="crumbs small">
+        <Link to="/levels">Niveles</Link>
+        <span>›</span>
+        <span>{level.id} · {level.nameEs}</span>
+      </nav>
       <div className="row mt mb" style={{ gap: 18 }}>
         <LevelChip id={level.id} color={level.color} size={64} />
         <div style={{ flex: 1 }}>
@@ -36,7 +41,7 @@ export default function LevelPage() {
           </div>
           <ProgressBar value={st.ratio} color={level.color} />
         </div>
-        <button className="btn btn-primary" onClick={() => navigate(`/level/${level.id}/exam`)}>
+        <button className={`btn${st.passed === st.total ? ' btn-primary' : ''}`} onClick={() => navigate(`/level/${level.id}/exam`)} title="Evalúa todo el nivel">
           <Award size={18} /> Examen final {level.id}
         </button>
       </div>
@@ -51,13 +56,18 @@ export default function LevelPage() {
           const p = units[u.id];
           const status = unitStatus(p);
           const Icon = CAT_ICON[u.category];
+          const isNext = u.id === nextId;
           return (
-            <Link key={u.id} to={`/unit/${u.id}`} className="unit-row">
+            <Link key={u.id} to={`/unit/${u.id}`} className={`unit-row${isNext ? ' next' : ''}`}>
               <div className={`unit-num ${status}`}>{status === 'passed' ? <CheckCircle2 size={18} /> : i + 1}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="unit-title">{u.titleEs}</div>
                 <div className="unit-meta">{u.title} · {u.summary}</div>
               </div>
+              {isNext && <span className="badge badge-accent">Siguiente</span>}
+              <span className="step-dots" title="Lección · Vocabulario · Práctica · Examen">
+                {unitSteps(u, p).map((s) => <i key={s.id} className={s.done ? 'on' : ''} />)}
+              </span>
               <span className="badge"><Icon size={12} /> {CATEGORY_LABEL[u.category]}</span>
               {p?.examAttempts ? (
                 <span className={`badge ${p.passedAt ? 'badge-success' : 'badge-warning'}`}>Examen {pct(p.examBest)}</span>

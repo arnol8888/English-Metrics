@@ -1,16 +1,29 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BarChart3, BookOpen, Compass, Flame, GraduationCap, Home, Layers, ListTree, Search, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Compass, Flame, GraduationCap, Home, Layers, Search, Settings } from 'lucide-react';
 import { ALL_UNITS } from '../content';
-import { liveStreak, useProgress } from '../store/progress';
+import { liveStreak, today, useProgress } from '../store/progress';
+import { Slime } from './Slime';
+import { ProgressBar } from './ui';
 
-const links = [
-  { to: '/', label: 'Inicio', icon: Home, end: true },
-  { to: '/levels', label: 'Niveles y temas', icon: Layers },
-  { to: '/vocab', label: 'Vocabulario', icon: BookOpen },
-  { to: '/placement', label: 'Test de nivel', icon: Compass },
-  { to: '/progress', label: 'Mi progreso', icon: BarChart3 },
-  { to: '/syllabus', label: 'Temario completo', icon: ListTree },
+type NavItem = { to: string; label: string; icon: typeof Home; end?: boolean };
+
+const groups: { title: string; links: NavItem[] }[] = [
+  { title: '', links: [{ to: '/', label: 'Inicio', icon: Home, end: true }] },
+  {
+    title: 'Aprender',
+    links: [
+      { to: '/levels', label: 'Niveles y temas', icon: Layers },
+      { to: '/vocab', label: 'Vocabulario', icon: BookOpen },
+    ],
+  },
+  {
+    title: 'Medir',
+    links: [
+      { to: '/placement', label: 'Test de nivel', icon: Compass },
+      { to: '/progress', label: 'Mi progreso', icon: BarChart3 },
+    ],
+  },
 ];
 
 function normalizeSearch(s: string) {
@@ -20,6 +33,8 @@ function normalizeSearch(s: string) {
 export default function Sidebar() {
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => liveStreak(s.streak));
+  const todayXp = useProgress((s) => s.activity[today()] ?? 0);
+  const goal = useProgress((s) => s.settings.dailyGoal);
   const [q, setQ] = useState('');
   const navigate = useNavigate();
 
@@ -34,7 +49,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-logo">EM</div>
+        <div className="brand-logo"><Slime size={44} /></div>
         <div>
           <div className="brand-name">English Metrics</div>
           <div className="brand-sub">Tu maestro de inglés</div>
@@ -71,18 +86,28 @@ export default function Sidebar() {
         )}
       </div>
 
-      {links.map(({ to, label, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-          <Icon size={18} />
-          {label}
-        </NavLink>
+      {groups.map((g) => (
+        <nav key={g.title || 'home'} className="nav-group">
+          {g.title && <div className="nav-section">{g.title}</div>}
+          {g.links.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
       ))}
-      <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+      <NavLink to="/settings" className={({ isActive }) => `nav-link nav-settings${isActive ? ' active' : ''}`}>
         <Settings size={18} />
         Ajustes
       </NavLink>
 
-      <div className="sidebar-footer">
+      <NavLink to="/progress" className="sidebar-footer" title="Ver mi progreso">
+        <div className="row-between small" style={{ marginBottom: 6 }}>
+          <span className="muted">Meta de hoy</span>
+          <span>{Math.min(todayXp, goal)}/{goal} XP</span>
+        </div>
+        <ProgressBar value={todayXp / goal} style={{ marginBottom: 10 }} />
         <div className="row-between">
           <div className="row" style={{ gap: 8 }}>
             <Flame size={18} color="#ff9f43" />
@@ -95,7 +120,7 @@ export default function Sidebar() {
             <span className="muted small">XP</span>
           </div>
         </div>
-      </div>
+      </NavLink>
     </aside>
   );
 }

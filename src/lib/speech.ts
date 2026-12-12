@@ -136,8 +136,34 @@ function remember(key: string, url: string) {
   }
 }
 
+// ---------- Is something being spoken right now? (the teacher moves its mouth) ----------
+let speakingNow = false;
+const speakingListeners = new Set<(on: boolean) => void>();
+function setSpeaking(on: boolean) {
+  if (on === speakingNow) return;
+  speakingNow = on;
+  speakingListeners.forEach((fn) => fn(on));
+}
+export function isSpeaking() {
+  return speakingNow;
+}
+export function onSpeakingChange(fn: (on: boolean) => void) {
+  speakingListeners.add(fn);
+  return () => {
+    speakingListeners.delete(fn);
+  };
+}
+function track(audio: HTMLAudioElement) {
+  audio.addEventListener('playing', () => currentAudio === audio && setSpeaking(true));
+  const off = () => currentAudio === audio && setSpeaking(false);
+  audio.addEventListener('ended', off);
+  audio.addEventListener('pause', off);
+  audio.addEventListener('error', off);
+}
+
 export function stopSpeaking() {
   token++;
+  setSpeaking(false);
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -152,6 +178,7 @@ async function playBuiltin(text: string, rate: number, my: number): Promise<bool
   audio.playbackRate = Math.min(1.5, Math.max(0.5, rate));
   if (my !== token) return true;
   currentAudio = audio;
+  track(audio);
   try {
     await audio.play();
     return true;
@@ -176,6 +203,7 @@ async function speakSystem(text: string, voice: EnglishVoice, voices: EnglishVoi
       if (my !== token) return 'ok';
       const audio = new Audio(url);
       currentAudio = audio;
+      track(audio);
       await audio.play();
       return 'ok';
     } catch {
@@ -223,11 +251,20 @@ function speakBrowser(text: string, voice: EnglishVoice, rate: number): SpeakRes
   u.voice = v;
   u.lang = v.lang;
   u.rate = rate;
+  u.onstart = () => setSpeaking(true);
+  u.onend = u.onerror = () => setSpeaking(false);
   window.speechSynthesis.speak(u);
   return 'ok';
 }
 
 /** React hook: English voices, plus whether the list is still loading. */
+/** React hook: true while an English recording or voice is playing. */
+export function useSpeaking() {
+  const [on, setOn] = useState(speakingNow);
+  useEffect(() => onSpeakingChange(setOn), []);
+  return on;
+}
+
 export function useEnglishVoices() {
   const [voices, setVoices] = useState<EnglishVoice[]>([]);
   const [loading, setLoading] = useState(true);

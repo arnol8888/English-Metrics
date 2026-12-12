@@ -8,7 +8,56 @@ on:
   workflow_dispatch:
 
 jobs:
+  speech:
+    name: Record built-in voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: List sentences to record
+        run: npm run speech:texts
+
+      - name: Restore recordings
+        uses: actions/cache@v4
+        with:
+          path: public/speech
+          key: speech-kokoro-af_heart-v1-${{ hashFiles('.speech/texts.json', 'scripts/generate_speech.py') }}
+          restore-keys: speech-kokoro-af_heart-v1-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: scripts/requirements-speech.txt
+
+      - name: Install speech tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y espeak-ng
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r scripts/requirements-speech.txt
+
+      - name: Record sentences
+        run: npm run speech:generate
+
+      - name: Upload recordings
+        uses: actions/upload-artifact@v4
+        with:
+          name: speech
+          path: public/speech
+          if-no-files-found: error
+          retention-days: 7
+
   build:
+    needs: speech
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +69,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Get recordings
+        uses: actions/download-artifact@v4
+        with:
+          name: speech
+          path: public/speech
+
+      - name: Check every sentence has a recording
+        run: |
+          npm run speech:texts
+          node -e "const fs=require('fs');const t=JSON.parse(fs.readFileSync('.speech/texts.json','utf8'));const miss=t.filter(x=>!fs.existsSync('public/speech/'+x.key+'.ogg'));const mb=fs.readdirSync('public/speech').reduce((s,f)=>s+fs.statSync('public/speech/'+f).size,0)/1048576;console.log(t.length+' sentences, '+miss.length+' missing, '+mb.toFixed(1)+' MB');if(miss.length)process.exit(1)"
 
       - name: Test
         run: npm test

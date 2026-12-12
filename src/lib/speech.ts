@@ -1,6 +1,10 @@
 // Text-to-speech that always speaks English with an English voice.
 //
-// Two engines:
+// First choice: the built-in voice. Every sentence in the course is recorded at build time
+// with a natural English voice (Kokoro, see scripts/generate_speech.py) and shipped with the
+// app as speech/<key>.ogg, so audio works offline on any Windows without installing anything.
+//
+// Optional, and as a fallback for any text that has no recording:
 // - "windows": the voices installed in Windows (OneCore, the ones added in
 //   Settings > Time & language > Speech), reached through the Electron main process.
 // - "browser": Chromium's speechSynthesis, which on Windows only sees the older
@@ -9,6 +13,10 @@
 // English text is never handed to a Spanish (or any non-English) voice. When no English
 // voice exists, speak() returns 'no-voice' and the app shows how to install one.
 import { useEffect, useState } from 'react';
+import { speechKey, spokenText } from './speechKey';
+
+/** Settings value for the built-in voice (also the default when nothing is saved). */
+export const BUILTIN_VOICE = 'builtin';
 
 export type VoiceEngine = 'windows' | 'browser';
 
@@ -99,7 +107,7 @@ function normalizeKey(saved?: string): string | undefined {
 }
 
 export function pickVoice(voices: EnglishVoice[], saved?: string): EnglishVoice | undefined {
-  const key = normalizeKey(saved);
+  const key = saved === BUILTIN_VOICE ? undefined : normalizeKey(saved);
   return (key && voices.find((v) => v.key === key)) || voices[0];
 }
 
@@ -137,21 +145,23 @@ export function stopSpeaking() {
   if (browserSpeech()) window.speechSynthesis.cancel();
 }
 
-export async function speak(
-  text: string,
-  opts: { voiceURI?: string; rate?: number; notify?: boolean } = {},
-): Promise<SpeakResult> {
-  stopSpeaking();
-  const my = token;
-  const rate = opts.rate ?? 0.95;
-  const voices = await englishVoices();
-  const voice = pickVoice(voices, opts.voiceURI);
-  if (!voice) {
-    if (opts.notify !== false) noVoiceListeners.forEach((fn) => fn());
-    return 'no-voice';
+/** Plays the recording shipped with the app. Resolves false when there is none. */
+async function playBuiltin(text: string, rate: number, my: number): Promise<boolean> {
+  const audio = new Audio(`speech/${speechKey(text)}.ogg`);
+  audio.preservesPitch = true;
+  audio.playbackRate = Math.min(1.5, Math.max(0.5, rate));
+  if (my !== token) return true;
+  currentAudio = audio;
+  try {
+    await audio.play();
+    return true;
+  } catch {
+    if (currentAudio === audio) currentAudio = null;
+    return false;
   }
-  if (my !== token) return 'ok'; // a newer request replaced this one
+}
 
+async function speakSystem(text: string, voice: EnglishVoice, voices: EnglishVoice[], rate: number, my: number): Promise<SpeakResult> {
   if (voice.engine === 'windows') {
     const b = bridge();
     if (!b) return 'error';
@@ -169,13 +179,41 @@ export async function speak(
       await audio.play();
       return 'ok';
     } catch {
-      // Fall back to an English browser voice if there is one
       const web = voices.find((v) => v.engine === 'browser');
       if (!web || my !== token) return 'error';
       return speakBrowser(text, web, rate);
     }
   }
   return speakBrowser(text, voice, rate);
+}
+
+export async function speak(
+  text: string,
+  opts: { voiceURI?: string; rate?: number; notify?: boolean } = {},
+): Promise<SpeakResult> {
+  stopSpeaking();
+  const my = token;
+  const rate = opts.rate ?? 0.95;
+  const wantsSystem = !!opts.voiceURI && opts.voiceURI !== BUILTIN_VOICE;
+
+  // 1. The built-in voice, unless the user picked a Windows voice in Settings
+  if (!wantsSystem && (await playBuiltin(text, rate, my))) return 'ok';
+  if (my !== token) return 'ok';
+
+  // 2. An English voice installed in Windows
+  const spoken = spokenText(text);
+  const voices = await englishVoices();
+  if (my !== token) return 'ok';
+  const voice = pickVoice(voices, opts.voiceURI);
+  if (voice) {
+    const r = await speakSystem(spoken, voice, voices, rate, my);
+    if (r === 'ok' || !wantsSystem) return r;
+  }
+
+  // 3. The chosen Windows voice failed: use the built-in one
+  if (wantsSystem && (await playBuiltin(text, rate, my))) return 'ok';
+  if (opts.notify !== false) noVoiceListeners.forEach((fn) => fn());
+  return 'no-voice';
 }
 
 function speakBrowser(text: string, voice: EnglishVoice, rate: number): SpeakResult {

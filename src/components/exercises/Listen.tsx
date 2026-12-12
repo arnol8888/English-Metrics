@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Snail, Volume2 } from 'lucide-react';
 import type { ListenExercise } from '../../content/types';
-import { matchesAny } from '../../lib/grading';
-import { speak, speechSupported } from '../../lib/speech';
+import { gradeTyped } from '../../lib/grading';
+import { speak } from '../../lib/speech';
+import { NoEnglishVoiceHelp } from '../VoiceNotice';
 import { useProgress } from '../../store/progress';
 import type { ExerciseProps } from './types';
 
@@ -10,7 +11,9 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
   const [val, setVal] = useState('');
   const settings = useProgress((s) => s.settings);
   const ref = useRef<HTMLInputElement>(null);
-  const play = (slow = false) => speak(ex.text, { voiceURI: settings.voiceURI, rate: slow ? 0.6 : settings.rate });
+  const [noVoice, setNoVoice] = useState(false);
+  const play = (slow = false) =>
+    speak(ex.text, { voiceURI: settings.voiceURI, rate: slow ? 0.6 : settings.rate, notify: false }).then((r) => setNoVoice(r === 'no-voice'));
 
   useEffect(() => {
     const t = setTimeout(() => play(), 300);
@@ -19,16 +22,16 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ex]);
 
-  const correct = matchesAny(val, [ex.text]);
+  const credit = gradeTyped(val, [ex.text], { mode: 'dictation' });
   const submit = () => {
     if (!val.trim() || locked) return;
-    onSubmit(correct, val.trim());
+    onSubmit(credit, val.trim());
   };
 
   return (
     <>
       <div className="exercise-q" style={{ textAlign: 'center' }}>Escucha y escribe lo que oyes</div>
-      {!speechSupported() && <p className="muted">Tu sistema no tiene voces en inglés instaladas. Puedes añadirlas en Configuración de Windows › Hora e idioma › Voz.</p>}
+      {noVoice && <NoEnglishVoiceHelp />}
       <div className="row" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <button className="listen-btn" onClick={() => play()} title="Escuchar">
           <Volume2 size={38} />
@@ -39,7 +42,7 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
       </div>
       <input
         ref={ref}
-        className={`text-input${locked && reveal ? (correct ? ' correct' : ' wrong') : ''}`}
+        className={`text-input${locked && reveal ? (credit === 1 ? ' correct' : credit ? ' close' : ' wrong') : ''}`}
         placeholder="Escribe la frase…"
         value={val}
         disabled={locked}

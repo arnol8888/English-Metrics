@@ -41,6 +41,87 @@ export function matchesAny(given: string, expected: string[]): boolean {
   return expected.some((e) => sameAnswer(given, e));
 }
 
+// --- Partial credit for small spelling slips ---------------------------------
+
+/** 1 = correct, 0.5 = right answer with a small spelling slip, 0 = wrong. */
+export type Credit = 0 | 0.5 | 1;
+
+/** Edit distance where swapping two neighbouring letters counts as one change. */
+export function editDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const d: number[][] = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[m][n];
+}
+
+const sameLetters = (a: string, b: string) => a.length === b.length && [...a].sort().join('') === [...b].sort().join('');
+
+/** A misspelling of the expected word: one or two letters off, or the right letters in the wrong order. */
+function isSlip(given: string, expected: string, maxEdits: number): boolean {
+  if (given === expected) return true;
+  if (expected.length < 3) return false; // "in"/"on", "a"/"an" are grammar, not spelling
+  if (sameLetters(given, expected)) return true; // "uoy" for "you"
+  const allowed = expected.length >= 6 ? maxEdits : 1;
+  return editDistance(given, expected) <= allowed;
+}
+
+const plainWords = (s: string) => normalize(s).split(' ').filter(Boolean);
+const expandedWords = (s: string) => expandContractions(normalize(s)).split(' ').filter(Boolean);
+
+export interface GradeOptions {
+  /**
+   * 'dictation': whole sentences (listening). Up to two words may be misspelled.
+   * 'gap': a word or phrase that tests grammar. One word may be misspelled, and it must not be
+   *        another real English word (so "who" for "whom" or "want" for "went" stay wrong).
+   */
+  mode: 'dictation' | 'gap';
+  isKnownWord?: (w: string) => boolean;
+}
+
+function wordCredit(g: string[], e: string[], opts: GradeOptions): Credit {
+  if (!g.length || g.length !== e.length) return 0;
+  const maxWords = opts.mode === 'dictation' ? 2 : 1;
+  let wrongWords = 0;
+  for (let k = 0; k < e.length; k++) {
+    if (g[k] === e[k]) continue;
+    wrongWords++;
+    if (wrongWords > maxWords) return 0;
+    // A missing apostrophe ("were" for "we're") is a slip too
+    const gw = g[k].replace(/'/g, '');
+    const ew = e[k].replace(/'/g, '');
+    if (gw !== ew && !isSlip(gw, ew, 2)) return 0;
+    if (opts.mode === 'gap' && gw !== ew && opts.isKnownWord?.(g[k])) return 0;
+  }
+  // In a dictation most of the sentence must be right.
+  if (opts.mode === 'dictation' && e.length > 1 && wrongWords * 2 > e.length) return 0;
+  return wrongWords ? 0.5 : 1;
+}
+
+function creditFor(given: string, expected: string, opts: GradeOptions): Credit {
+  if (sameAnswer(given, expected)) return 1;
+  const a = wordCredit(plainWords(given), plainWords(expected), opts);
+  const b = wordCredit(expandedWords(given), expandedWords(expected), opts);
+  return Math.max(a, b) ? 0.5 : 0;
+}
+
+/** Best credit for a typed answer against all accepted answers. */
+export function gradeTyped(given: string, expected: string[], opts: GradeOptions): Credit {
+  let best: Credit = 0;
+  for (const e of expected) {
+    const c = creditFor(given, e, opts);
+    if (c === 1) return 1;
+    if (c > best) best = c;
+  }
+  return best;
+}
+
 /** Words for an order exercise (keeps the original tokens, so capitals and commas stay). */
 export function orderTokens(sentence: string): string[] {
   return sentence

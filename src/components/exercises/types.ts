@@ -1,3 +1,5 @@
+import type { Credit } from '../../lib/grading';
+
 export interface ExerciseProps<E> {
   ex: E;
   seed: number;
@@ -6,5 +8,6 @@ export interface ExerciseProps<E> {
   /** Show right/wrong colours (practice mode). */
   reveal: boolean;
   checkLabel: string;
-  onSubmit: (correct: boolean, given: string) => void;
+  /** credit: 1 correct, 0.5 small spelling slip, 0 wrong. */
+  onSubmit: (credit: Credit, given: string) => void;
 }

@@ -11,6 +11,7 @@ import PlacementPage from './pages/PlacementPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import SyllabusPage from './pages/SyllabusPage';
+import { NoEnglishVoiceToast } from './components/VoiceNotice';
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="*" element={<Dashboard />} />
           </Routes>
         </main>
+        <NoEnglishVoiceToast />
       </div>
     </HashRouter>
   );

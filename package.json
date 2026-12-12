@@ -16,7 +16,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "dist": "npm run build && electron-builder --win --publish never",
-    "dist:dir": "npm run build && electron-builder --win --dir --publish never"
+    "dist:dir": "npm run build && electron-builder --win --dir --publish never",
+    "test:tts": "node scripts/tts-smoke.cjs"
   },
   "build": {
     "appId": "com.englishmetrics.app",

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, CheckCircle2, RotateCcw, Trophy, X, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, Trophy, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
-import { correctAnswerText, filledSentence } from '../lib/grading';
+import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
 import { PASS_MARK } from '../lib/exams';
 import { rich } from '../lib/format';
 import MCQ from './exercises/MCQ';
@@ -20,23 +20,30 @@ export const KIND_LABEL: Record<Exercise['type'], string> = {
 };
 
 export interface RunResult {
+  /** 0..1, half points included. */
   score: number;
+  /** Points earned: a correct answer is 1, a small spelling slip is 0.5. */
   correct: number;
   total: number;
 }
 
 interface Answer {
-  correct: boolean;
+  credit: Credit;
   given: string;
 }
+
+const points = (all: (Answer | undefined)[]) => all.reduce((sum, a) => sum + (a?.credit ?? 0), 0);
+
+/** "8,5" style numbers for Spanish readers. */
+const fmtPoints = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
 
 interface Props {
   exercises: Exercise[];
   mode: 'practice' | 'exam';
   title?: string;
   onFinish: (r: RunResult) => void;
-  /** Called after every answer (index, correct). */
-  onAnswer?: (index: number, correct: boolean) => void;
+  /** Called after every answer (index, credit: 1, 0.5 or 0). */
+  onAnswer?: (index: number, credit: Credit) => void;
   onExit?: () => void;
   /** Extra buttons on the result screen. */
   resultActions?: ReactNode;
@@ -61,7 +68,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const last = answers[i];
 
   const finish = (all: Answer[]) => {
-    const correct = all.filter((a) => a.correct).length;
+    const correct = points(all);
     const r = { score: exercises.length ? correct / exercises.length : 0, correct, total: exercises.length };
     setDone(true);
     onFinish(r);
@@ -75,11 +82,11 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     }
   };
 
-  const onSubmit = (correct: boolean, given: string) => {
+  const onSubmit = (credit: Credit, given: string) => {
     const all = [...answers];
-    all[i] = { correct, given };
+    all[i] = { credit, given };
     setAnswers(all);
-    onAnswer?.(i, correct);
+    onAnswer?.(i, credit);
     if (isExam) next(all);
     else setSubmitted(true);
   };
@@ -111,10 +118,12 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   if (!exercises.length) return <div className="empty">No hay ejercicios aquí todavía.</div>;
 
   if (done) {
-    const correct = answers.filter((a) => a?.correct).length;
+    const correct = points(answers);
+    const full = answers.filter((a) => a?.credit === 1).length;
+    const half = answers.filter((a) => a?.credit === 0.5).length;
     const score = correct / exercises.length;
     const passed = score >= passMark;
-    const wrong = exercises.map((e, k) => ({ e, a: answers[k] })).filter((x) => !x.a?.correct);
+    const wrong = exercises.map((e, k) => ({ e, a: answers[k] })).filter((x) => x.a?.credit !== 1);
     return (
       <div className="exercise-shell fade-in">
         <div className="card result-hero pop">
@@ -127,7 +136,10 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             {Math.round(score * 100)}%
           </div>
           <div style={{ fontSize: 18, fontWeight: 600 }}>
-            {correct} de {exercises.length} correctas
+            {fmtPoints(correct)} de {exercises.length} puntos
+          </div>
+          <div className="small muted">
+            {full} correctas{half > 0 && <span style={{ color: 'var(--warning)' }}> · {half} con medio punto por ortografía</span>}
           </div>
           <p className="muted" style={{ maxWidth: 460, margin: '10px auto 22px' }}>
             {isExam
@@ -148,14 +160,23 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
 
         {wrong.length > 0 && (
           <div className="mt">
-            <h3>Revisa tus errores</h3>
+            <h3>Revisa tus respuestas</h3>
             <div className="stack" style={{ gap: 8 }}>
               {wrong.map(({ e, a }, k) => (
-                <div key={k} className="review-item">
-                  <XCircle size={18} color="#ff5c7a" style={{ flexShrink: 0, marginTop: 3 }} />
+                <div key={k} className={`review-item${a?.credit === 0.5 ? ' close' : ''}`}>
+                  {a?.credit === 0.5 ? (
+                    <CircleAlert size={18} color="#ffb84d" style={{ flexShrink: 0, marginTop: 3 }} />
+                  ) : (
+                    <XCircle size={18} color="#ff5c7a" style={{ flexShrink: 0, marginTop: 3 }} />
+                  )}
                   <div>
                     <div className="small muted">{e.type === 'listen' ? 'Dictado' : e.type === 'order' ? 'Ordenar' : e.type === 'match' ? 'Parejas' : rich(e.q)}</div>
-                    {a?.given && <div style={{ color: '#ff8fa4', textDecoration: 'line-through' }}>{a.given}</div>}
+                    {a?.given &&
+                      (a.credit === 0.5 ? (
+                        <div style={{ color: '#ffd699' }}>Escribiste: {a.given} · medio punto</div>
+                      ) : (
+                        <div style={{ color: '#ff8fa4', textDecoration: 'line-through' }}>{a.given}</div>
+                      ))}
                     <div style={{ color: 'var(--success)', fontWeight: 600 }}>{answerLine(e)}</div>
                     {'explain' in e && e.explain && <div className="small muted">{rich(e.explain)}</div>}
                   </div>
@@ -199,16 +220,19 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
         {ex.type === 'listen' && <Listen ex={ex} {...props} />}
 
         {submitted && !isExam && last && (
-          <div className={`feedback ${last.correct ? 'ok' : 'bad'} pop`}>
-            {last.correct ? <CheckCircle2 color="#3ddc97" /> : <XCircle color="#ff5c7a" />}
+          <div className={`feedback ${last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad'} pop`}>
+            {last.credit === 1 ? <CheckCircle2 color="#3ddc97" /> : last.credit ? <CircleAlert color="#ffb84d" /> : <XCircle color="#ff5c7a" />}
             <div style={{ flex: 1 }}>
-              <div className="feedback-title">{last.correct ? '¡Correcto!' : 'No exactamente'}</div>
-              {!last.correct && (
+              <div className="feedback-title">
+                {last.credit === 1 ? '¡Correcto!' : last.credit ? '¡Casi! Medio punto' : 'No exactamente'}
+              </div>
+              {last.credit === 0.5 && <div className="small">La respuesta es correcta, pero tiene un error de ortografía.</div>}
+              {last.credit !== 1 && (
                 <div>
                   Respuesta correcta: <strong>{answerLine(ex)}</strong>
                 </div>
               )}
-              {last.correct && ex.type === 'fill' && ex.answers.length > 1 && (
+              {last.credit === 1 && ex.type === 'fill' && ex.answers.length > 1 && (
                 <div className="small muted">También vale: {ex.answers.slice(1).join(' / ')}</div>
               )}
               {'explain' in ex && ex.explain && <div className="small" style={{ marginTop: 4, color: 'var(--text-2)' }}>{rich(ex.explain)}</div>}

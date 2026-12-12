@@ -10,7 +10,7 @@ export default function MCQ({ ex, seed, locked, reveal, checkLabel, onSubmit }: 
 
   const submit = () => {
     if (sel === null || locked) return;
-    onSubmit(options[sel] === ex.options[0], options[sel]);
+    onSubmit(options[sel] === ex.options[0] ? 1 : 0, options[sel]);
   };
 
   useEffect(() => {

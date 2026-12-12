@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Snail, Volume2 } from 'lucide-react';
 import type { ListenExercise } from '../../content/types';
-import { matchesAny } from '../../lib/grading';
+import { gradeTyped } from '../../lib/grading';
 import { speak } from '../../lib/speech';
 import { NoEnglishVoiceHelp } from '../VoiceNotice';
 import { useProgress } from '../../store/progress';
@@ -22,10 +22,10 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ex]);
 
-  const correct = matchesAny(val, [ex.text]);
+  const credit = gradeTyped(val, [ex.text], { mode: 'dictation' });
   const submit = () => {
     if (!val.trim() || locked) return;
-    onSubmit(correct, val.trim());
+    onSubmit(credit, val.trim());
   };
 
   return (
@@ -42,7 +42,7 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
       </div>
       <input
         ref={ref}
-        className={`text-input${locked && reveal ? (correct ? ' correct' : ' wrong') : ''}`}
+        className={`text-input${locked && reveal ? (credit === 1 ? ' correct' : credit ? ' close' : ' wrong') : ''}`}
         placeholder="Escribe la frase…"
         value={val}
         disabled={locked}

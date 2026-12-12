@@ -83,7 +83,7 @@ export default function Match({ ex, seed, locked, reveal, checkLabel, onSubmit }
           <button
             className="btn btn-primary"
             disabled={!complete}
-            onClick={() => onSubmit(allRight, Object.entries(links).map(([l, r]) => `${ex.pairs[+l][0]} → ${ex.pairs[r][1]}`).join(' · '))}
+            onClick={() => onSubmit(allRight ? 1 : 0, Object.entries(links).map(([l, r]) => `${ex.pairs[+l][0]} → ${ex.pairs[r][1]}`).join(' · '))}
           >
             {checkLabel}
           </button>

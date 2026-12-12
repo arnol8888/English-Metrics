@@ -348,3 +348,8 @@ h3 { font-size: 16px; margin: 0 0 8px; }
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .voice-toast .tip { flex: 1; }
+
+/* Half point: right answer with a small spelling slip */
+.text-input.close { border-color: var(--warning); }
+.feedback.close { background: var(--warning-soft); border: 1px solid rgba(255, 184, 77, 0.35); }
+.review-item.close { border-color: rgba(255, 184, 77, 0.35); }

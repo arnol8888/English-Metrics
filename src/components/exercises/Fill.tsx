@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FillExercise } from '../../content/types';
-import { matchesAny } from '../../lib/grading';
+import { gradeTyped } from '../../lib/grading';
+import { isKnownWord } from '../../lib/wordlist';
 import { rich } from '../../lib/format';
 import type { ExerciseProps } from './types';
 
@@ -11,10 +12,10 @@ export default function Fill({ ex, locked, reveal, checkLabel, onSubmit }: Exerc
 
   const submit = () => {
     if (!val.trim() || locked) return;
-    onSubmit(matchesAny(val, ex.answers), val.trim());
+    onSubmit(credit, val.trim());
   };
-  const correct = matchesAny(val, ex.answers);
-  const cls = `text-input${locked && reveal ? (correct ? ' correct' : ' wrong') : ''}`;
+  const credit = gradeTyped(val, ex.answers, { mode: 'gap', isKnownWord });
+  const cls = `text-input${locked && reveal ? (credit === 1 ? ' correct' : credit ? ' close' : ' wrong') : ''}`;
   const parts = ex.q.split('___');
   const width = Math.max(110, Math.min(380, Math.max(...ex.answers.map((a) => a.length)) * 14 + 40));
 

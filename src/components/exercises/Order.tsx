@@ -18,7 +18,7 @@ export default function Order({ ex, seed, locked, reveal, checkLabel, onSubmit }
 
   const submit = () => {
     if (!complete || locked) return;
-    onSubmit(correct, given);
+    onSubmit(correct ? 1 : 0, given);
   };
 
   useEffect(() => {

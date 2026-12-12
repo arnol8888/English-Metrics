@@ -82,7 +82,7 @@ function PlacementRunner({ questions, onDone, onExit }: { questions: ReturnType<
       mode="exam"
       title="Test de nivel"
       onExit={onExit}
-      onAnswer={(idx, correct) => answers.set(idx, correct)}
+      onAnswer={(idx, credit) => answers.set(idx, credit >= 0.5)}
       onFinish={(r) => {
         const results = questions.map((q, i) => ({ level: q.level, correct: answers.get(i) ?? false }));
         onDone(placementResult(results), r.score);

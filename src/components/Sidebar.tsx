@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BarChart3, BookOpen, Compass, Flame, GraduationCap, Home, Layers, Search, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sun } from 'lucide-react';
 import { ALL_UNITS } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
 import { Slime } from './Slime';
@@ -14,6 +14,7 @@ const groups: { title: string; links: NavItem[] }[] = [
     title: 'Aprender',
     links: [
       { to: '/levels', label: 'Niveles y temas', icon: Layers },
+      { to: '/practice', label: 'Práctica libre', icon: Dumbbell },
       { to: '/vocab', label: 'Vocabulario', icon: BookOpen },
     ],
   },
@@ -35,6 +36,8 @@ export default function Sidebar() {
   const streak = useProgress((s) => liveStreak(s.streak));
   const todayXp = useProgress((s) => s.activity[today()] ?? 0);
   const goal = useProgress((s) => s.settings.dailyGoal);
+  const theme = useProgress((s) => s.settings.theme ?? 'dark');
+  const updateSettings = useProgress((s) => s.updateSettings);
   const [q, setQ] = useState('');
   const navigate = useNavigate();
 
@@ -49,7 +52,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-logo"><Slime size={44} /></div>
+        <div className="brand-logo"><Slime size={44} track /></div>
         <div>
           <div className="brand-name">English Metrics</div>
           <div className="brand-sub">Tu maestro de inglés</div>
@@ -97,10 +100,20 @@ export default function Sidebar() {
           ))}
         </nav>
       ))}
-      <NavLink to="/settings" className={({ isActive }) => `nav-link nav-settings${isActive ? ' active' : ''}`}>
-        <Settings size={18} />
-        Ajustes
-      </NavLink>
+      <div className="nav-bottom">
+        <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+          <Settings size={18} />
+          Ajustes
+        </NavLink>
+        <button
+          className="theme-toggle"
+          onClick={() => updateSettings({ theme: theme === 'dark' ? 'light' : 'dark' })}
+          title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+        >
+          <span className="theme-icon" key={theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</span>
+        </button>
+      </div>
 
       <NavLink to="/progress" className="sidebar-footer" title="Ver mi progreso">
         <div className="row-between small" style={{ marginBottom: 6 }}>
@@ -110,12 +123,12 @@ export default function Sidebar() {
         <ProgressBar value={todayXp / goal} style={{ marginBottom: 10 }} />
         <div className="row-between">
           <div className="row" style={{ gap: 8 }}>
-            <Flame size={18} color="#ff9f43" />
+            <Flame size={18} color="var(--orange)" />
             <strong>{streak}</strong>
             <span className="muted small">{streak === 1 ? 'día' : 'días'}</span>
           </div>
           <div className="row" style={{ gap: 8 }}>
-            <GraduationCap size={18} color="#a995ff" />
+            <GraduationCap size={18} color="var(--accent-text)" />
             <strong>{xp}</strong>
             <span className="muted small">XP</span>
           </div>

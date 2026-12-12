@@ -7,7 +7,10 @@ Tu maestro de inglés para Windows: lecciones, ejercicios, vocabulario, gramáti
 - **139 temas** del Marco Común Europeo, de A1 a C2 (26 A1 · 27 A2 · 25 B1 · 23 B2 · 20 C1 · 18 C2), con el temario de los libros de las academias: gramática, vocabulario por temas, lenguaje funcional (cafetería, hotel, teléfono, quejas, entrevistas, presentaciones, negociación), pronunciación y escritura (correos, currículum, ensayos, textos académicos).
 - **Cada tema tiene** una lección con explicaciones en español, tablas y ejemplos traducidos; una lista de vocabulario con tarjetas; práctica guiada y un **examen final** (aprobado con 70 %).
 - **Ejercicios variados**: opción múltiple, completar huecos, ordenar palabras, relacionar parejas y dictado con audio.
-- **Blu, tu maestro animado**: un slime azul original que te saluda, presenta cada tema, mueve la boca mientras suena el audio en inglés y reacciona a tus respuestas. Se puede ocultar en Ajustes.
+- **Blu, tu maestro animado, en el centro de todo**: un slime azul original que te recibe en el inicio, te acompaña al lado de cada ejercicio con consejos, sigue el puntero con la mirada, salta cuando aciertas, se tambalea con el medio punto y celebra tus resultados con confeti. Si le haces clic te da un consejo. Se puede ocultar en Ajustes.
+- **Práctica libre**: siéntate a practicar solo vocabulario o solo gramática, del nivel que quieras o de un tema concreto, en rondas de 10, 20 o 30 ejercicios.
+- **Sonidos propios**: uno para acertar, otro para fallar y otro para el medio punto, más una pequeña fanfarria al aprobar. Se generan dentro de la app (sin archivos ni internet) y se ajustan o apagan en Ajustes. En los exámenes solo suena un clic neutro para no delatar la respuesta.
+- **Modo oscuro y modo claro**, con animaciones suaves en pantallas, tarjetas y botones. Si Windows pide reducir el movimiento, la app lo respeta.
 - **Voz natural en inglés incluida**: todas las palabras y frases vienen grabadas dentro de la app, así que se escuchan sin internet y sin instalar paquetes de voz en Windows. Las voces de Windows quedan como opción en Ajustes.
 - **Examen de nivel** al final de cada nivel y **prueba de ubicación** para saber por dónde empezar.
 - **Progreso guardado en tu equipo**: temas completados, calificaciones, racha de días, XP y palabras repasadas.

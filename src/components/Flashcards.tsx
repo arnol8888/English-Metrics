@@ -1,3 +1,4 @@
+import { sfx } from '../lib/sfx';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { speak } from '../lib/speech';
@@ -40,6 +41,7 @@ export default function Flashcards({ cards, onDone }: { cards: Card[]; onDone?: 
       if (!card) return;
       if (e.key === ' ') {
         e.preventDefault();
+        sfx('flip');
         setFlipped((f) => !f);
       } else if (flipped && (e.key === 'ArrowRight' || e.key === '2')) answer(true);
       else if (flipped && (e.key === 'ArrowLeft' || e.key === '1')) answer(false);
@@ -76,7 +78,7 @@ export default function Flashcards({ cards, onDone }: { cards: Card[]; onDone?: 
       <div className="muted small">
         Tarjeta {i + 1} de {deck.length} · <span className="kbd">Espacio</span> para voltear
       </div>
-      <div className={`flashcard${flipped ? ' flipped' : ''}`} onClick={() => setFlipped((f) => !f)}>
+      <div className={`flashcard${flipped ? ' flipped' : ''}`} onClick={() => (sfx('flip'), setFlipped((f) => !f))}>
         <div className="flashcard-inner">
           <div className="flashcard-face">
             {card.tag && <span className="badge">{card.tag}</span>}

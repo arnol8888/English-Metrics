@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, CheckCircle2, CircleAlert, RotateCcw, X, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Flame, RotateCcw, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
 import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
 import { PASS_MARK } from '../lib/exams';
@@ -10,8 +10,40 @@ import Order from './exercises/Order';
 import Match from './exercises/Match';
 import Listen from './exercises/Listen';
 import { ProgressBar } from './ui';
-import { Slime, Teacher, moodFor, teacherLine, type SlimeMood } from './Slime';
+import { BluStage, Slime, TEACHER_NAME, moodFor, reactionFor, teacherLine, type Reaction, type SlimeMood } from './Slime';
+import Burst from './Burst';
 import { useProgress } from '../store/progress';
+import { answerSfx, sfx } from '../lib/sfx';
+
+/** What Blu says before each kind of exercise. */
+const COACH_LINE: Record<Exercise['type'], string> = {
+  mc: 'Lee con calma y elige la mejor opción.',
+  fill: 'Escribe la palabra que falta. Fíjate en el tiempo verbal.',
+  order: 'Toca las palabras en el orden correcto para formar la frase.',
+  match: 'Une cada palabra con su pareja.',
+  listen: 'Escucha con atención y escribe lo que oyes. Puedes repetir el audio.',
+};
+
+/** Counts a number up from 0 for the result screen. */
+function useCountUp(target: number, ms = 900) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setV(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setV(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+}
 
 export const KIND_LABEL: Record<Exercise['type'], string> = {
   mc: 'Elige la respuesta correcta',
@@ -64,6 +96,8 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const [submitted, setSubmitted] = useState(false);
   const [done, setDone] = useState(false);
   const seed = useMemo(() => Math.floor(Math.random() * 1e9) + round, [round]);
+  const [react, setReact] = useState<Reaction | null>(null);
+  const [streak, setStreak] = useState(0);
 
   const showTeacher = useProgress((st) => st.settings.showTeacher !== false);
   const ex = exercises[i];
@@ -73,6 +107,8 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const finish = (all: Answer[]) => {
     const correct = points(all);
     const r = { score: exercises.length ? correct / exercises.length : 0, correct, total: exercises.length };
+    const good = isExam ? r.score >= passMark : r.score >= 0.8;
+    setTimeout(() => sfx(good ? 'finish' : 'finishSoft'), 120);
     setDone(true);
     onFinish(r);
   };
@@ -90,6 +126,17 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     all[i] = { credit, given };
     setAnswers(all);
     onAnswer?.(i, credit);
+    const n = (react?.n ?? 0) + 1;
+    if (isExam) {
+      sfx('tap');
+      setReact({ type: 'nod', n });
+    } else {
+      const st = credit === 1 ? streak + 1 : 0;
+      setStreak(st);
+      setReact({ type: reactionFor(credit), n });
+      sfx(answerSfx(credit));
+      if (st >= 3 && st % 3 === 0) setTimeout(() => sfx('streak'), 380);
+    }
     if (isExam) next(all);
     else setSubmitted(true);
   };
@@ -116,78 +163,23 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     setAnswers([]);
     setSubmitted(false);
     setDone(false);
+    setStreak(0);
+    setReact(null);
   };
 
   if (!exercises.length) return <div className="empty">No hay ejercicios aquí todavía.</div>;
 
   if (done) {
-    const correct = points(answers);
-    const full = answers.filter((a) => a?.credit === 1).length;
-    const half = answers.filter((a) => a?.credit === 0.5).length;
-    const score = correct / exercises.length;
-    const passed = score >= passMark;
-    const wrong = exercises.map((e, k) => ({ e, a: answers[k] })).filter((x) => x.a?.credit !== 1);
-    const good = isExam ? passed : score >= 0.8;
-    const resultMood: SlimeMood = good ? 'happy' : score >= 0.5 ? 'close' : 'sad';
-    const result: RunResult = { score, correct, total: exercises.length };
     return (
-      <div className="exercise-shell fade-in">
-        <div className="card result-hero pop">
-          {showTeacher && <Slime mood={resultMood} size={120} />}
-          <div className={`result-score ${passed ? 'grad-text' : ''}`} style={!passed ? { color: '#ff8fa4' } : undefined}>
-            {Math.round(score * 100)}%
-          </div>
-          <div style={{ fontSize: 18, fontWeight: 600 }}>
-            {fmtPoints(correct)} de {exercises.length} puntos
-          </div>
-          <div className="small muted">
-            {full} correctas{half > 0 && <span style={{ color: 'var(--warning)' }}> · {half} con medio punto por ortografía</span>}
-          </div>
-          <p className="muted" style={{ maxWidth: 460, margin: '10px auto 22px' }}>
-            {isExam
-              ? passed
-                ? '¡Aprobado! Dominas este tema. Sigue con el siguiente.'
-                : `Necesitas ${Math.round(passMark * 100)}% para aprobar. Repasa la lección y vuelve a intentarlo.`
-              : score >= 0.8
-                ? '¡Muy bien! Ya estás listo para el examen.'
-                : 'Buen trabajo. Repite la práctica hasta sentirte seguro.'}
-          </p>
-          <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn" onClick={restart}>
-              <RotateCcw size={16} /> Repetir
-            </button>
-            {typeof resultActions === 'function' ? resultActions(result) : resultActions}
-          </div>
-        </div>
-
-        {wrong.length > 0 && (
-          <div className="mt">
-            <h3>Revisa tus respuestas</h3>
-            <div className="stack" style={{ gap: 8 }}>
-              {wrong.map(({ e, a }, k) => (
-                <div key={k} className={`review-item${a?.credit === 0.5 ? ' close' : ''}`}>
-                  {a?.credit === 0.5 ? (
-                    <CircleAlert size={18} color="#ffb84d" style={{ flexShrink: 0, marginTop: 3 }} />
-                  ) : (
-                    <XCircle size={18} color="#ff5c7a" style={{ flexShrink: 0, marginTop: 3 }} />
-                  )}
-                  <div>
-                    <div className="small muted">{e.type === 'listen' ? 'Dictado' : e.type === 'order' ? 'Ordenar' : e.type === 'match' ? 'Parejas' : rich(e.q)}</div>
-                    {a?.given &&
-                      (a.credit === 0.5 ? (
-                        <div style={{ color: '#ffd699' }}>Escribiste: {a.given} · medio punto</div>
-                      ) : (
-                        <div style={{ color: '#ff8fa4', textDecoration: 'line-through' }}>{a.given}</div>
-                      ))}
-                    <div style={{ color: 'var(--success)', fontWeight: 600 }}>{answerLine(e)}</div>
-                    {'explain' in e && e.explain && <div className="small muted">{rich(e.explain)}</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      <ResultScreen
+        exercises={exercises}
+        answers={answers}
+        isExam={isExam}
+        passMark={passMark}
+        showTeacher={showTeacher}
+        onRestart={restart}
+        resultActions={resultActions}
+      />
     );
   }
 
@@ -199,6 +191,24 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
     onSubmit,
   };
 
+  const feedbackOn = submitted && !isExam && !!last;
+  const coachMood: SlimeMood = feedbackOn ? moodFor(last.credit) : 'think';
+  const coachText: ReactNode = isExam ? (
+    <>
+      <strong>Modo examen.</strong> Responde con calma: verás tus resultados al final.
+    </>
+  ) : feedbackOn ? (
+    last.credit === 1 && streak >= 3 ? (
+      <span className="coach-streak">
+        <Flame size={17} /> ¡{streak} seguidas! {teacherLine(1, seed + i)}
+      </span>
+    ) : (
+      <strong>{last.credit === 1 ? teacherLine(1, seed + i) : last.credit ? '¡Casi! Medio punto.' : teacherLine(0, seed + i)}</strong>
+    )
+  ) : (
+    COACH_LINE[ex.type]
+  );
+
   return (
     <div className="exercise-shell">
       <div className="exercise-top">
@@ -207,50 +217,160 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             <X size={18} />
           </button>
         )}
-        <ProgressBar value={i / exercises.length} />
+        <ProgressBar value={(i + (submitted ? 1 : 0)) / exercises.length} />
         <span className="muted small" style={{ minWidth: 54, textAlign: 'right' }}>
           {i + 1} / {exercises.length}
         </span>
       </div>
       {title && <div className="muted small" style={{ marginBottom: 8 }}>{title}</div>}
-      <div className="exercise-card fade-in" key={`${round}-${i}`}>
-        <div className="exercise-head">
-          <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
-          <Teacher mood={submitted && !isExam && last ? moodFor(last.credit) : 'think'} size={76} />
-        </div>
-        {ex.type === 'mc' && <MCQ ex={ex} {...props} />}
-        {ex.type === 'fill' && <Fill ex={ex} {...props} />}
-        {ex.type === 'order' && <Order ex={ex} {...props} />}
-        {ex.type === 'match' && <Match ex={ex} {...props} />}
-        {ex.type === 'listen' && <Listen ex={ex} {...props} />}
-
-        {submitted && !isExam && last && (
-          <div className={`feedback ${last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad'} pop`}>
-            {last.credit === 1 ? <CheckCircle2 color="#3ddc97" /> : last.credit ? <CircleAlert color="#ffb84d" /> : <XCircle color="#ff5c7a" />}
-            <div style={{ flex: 1 }}>
-              <div className="feedback-title">
-                {last.credit === 1 ? teacherLine(1, seed + i) : last.credit ? '¡Casi! Medio punto' : `No exactamente. ${teacherLine(0, seed + i)}`}
-              </div>
-              {last.credit === 0.5 && <div className="small">La respuesta es correcta, pero tiene un error de ortografía.</div>}
-              {last.credit !== 1 && (
-                <div>
-                  Respuesta correcta: <strong>{answerLine(ex)}</strong>
-                </div>
-              )}
-              {last.credit === 1 && ex.type === 'fill' && ex.answers.length > 1 && (
-                <div className="small muted">También vale: {ex.answers.slice(1).join(' / ')}</div>
-              )}
-              {'explain' in ex && ex.explain && <div className="small" style={{ marginTop: 4, color: 'var(--text-2)' }}>{rich(ex.explain)}</div>}
+      <div className={`coach-layout${showTeacher ? '' : ' solo'}`}>
+        {showTeacher && (
+          <aside className="coach-blu">
+            <div className={`coach-bubble ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} key={`${round}-${i}-${feedbackOn}`}>
+              <div className="coach-name">{TEACHER_NAME}</div>
+              {coachText}
             </div>
-            <div className="feedback-next">
-              <button className="btn btn-primary" onClick={() => next()}>
-                Continuar <ArrowRight size={16} />
-              </button>
-              <span className="kbd-hint">o pulsa Enter</span>
+            <div className="coach-stage">
+              <div className={`coach-aura ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} aria-hidden />
+              <Slime mood={coachMood} size={150} track reaction={react} />
+              {feedbackOn && last.credit === 1 && <Burst fire={react?.n ?? 1} count={18} spread={0.55} />}
             </div>
-          </div>
+          </aside>
         )}
+        <div className="exercise-card ex-enter" key={`${round}-${i}`}>
+          <div className="exercise-head">
+            <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
+          </div>
+          {ex.type === 'mc' && <MCQ ex={ex} {...props} />}
+          {ex.type === 'fill' && <Fill ex={ex} {...props} />}
+          {ex.type === 'order' && <Order ex={ex} {...props} />}
+          {ex.type === 'match' && <Match ex={ex} {...props} />}
+          {ex.type === 'listen' && <Listen ex={ex} {...props} />}
+
+          {feedbackOn && (
+            <div className={`feedback ${last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad'} feedback-in`}>
+              {last.credit === 1 ? <CheckCircle2 color="var(--success)" /> : last.credit ? <CircleAlert color="var(--warning)" /> : <XCircle color="var(--danger)" />}
+              <div style={{ flex: 1 }}>
+                <div className="feedback-title">
+                  {last.credit === 1 ? '¡Correcto!' : last.credit ? 'Medio punto' : 'No exactamente'}
+                </div>
+                {last.credit === 0.5 && <div className="small">La respuesta es correcta, pero tiene un error de ortografía.</div>}
+                {last.credit !== 1 && (
+                  <div>
+                    Respuesta correcta: <strong>{answerLine(ex)}</strong>
+                  </div>
+                )}
+                {last.credit === 1 && ex.type === 'fill' && ex.answers.length > 1 && (
+                  <div className="small muted">También vale: {ex.answers.slice(1).join(' / ')}</div>
+                )}
+                {'explain' in ex && ex.explain && <div className="small" style={{ marginTop: 4, color: 'var(--text-2)' }}>{rich(ex.explain)}</div>}
+              </div>
+              <div className="feedback-next">
+                <button className="btn btn-primary" onClick={() => next()}>
+                  Continuar <ArrowRight size={16} />
+                </button>
+                <span className="kbd-hint">o pulsa Enter</span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+    </div>
+  );
+}
+
+function ResultScreen({
+  exercises,
+  answers,
+  isExam,
+  passMark,
+  showTeacher,
+  onRestart,
+  resultActions,
+}: {
+  exercises: Exercise[];
+  answers: Answer[];
+  isExam: boolean;
+  passMark: number;
+  showTeacher: boolean;
+  onRestart: () => void;
+  resultActions?: ReactNode | ((r: RunResult) => ReactNode);
+}) {
+  const correct = points(answers);
+  const full = answers.filter((a) => a?.credit === 1).length;
+  const half = answers.filter((a) => a?.credit === 0.5).length;
+  const score = correct / exercises.length;
+  const passed = score >= passMark;
+  const wrong = exercises.map((e, k) => ({ e, a: answers[k] })).filter((x) => x.a?.credit !== 1);
+  const good = isExam ? passed : score >= 0.8;
+  const resultMood: SlimeMood = good ? 'happy' : score >= 0.5 ? 'close' : 'sad';
+  const result: RunResult = { score, correct, total: exercises.length };
+  const shown = useCountUp(Math.round(score * 100));
+  const message = isExam
+    ? passed
+      ? '¡Aprobado! Dominas este tema. Sigue con el siguiente.'
+      : `Necesitas ${Math.round(passMark * 100)}% para aprobar. Repasa la lección y vuelve a intentarlo. ¡Tú puedes!`
+    : score >= 0.8
+      ? '¡Muy bien! Lo estás dominando.'
+      : score >= 0.5
+        ? 'Buen trabajo. Repite la práctica hasta sentirte seguro.'
+        : 'No pasa nada, así se aprende. Mira las respuestas de abajo y prueba otra vez.';
+
+  return (
+    <div className="exercise-shell fade-in">
+      <div className={`card result-hero result-in${good ? ' good' : ''}`}>
+        {good && <Burst fire={1} count={44} />}
+        {showTeacher ? (
+          <BluStage mood={resultMood} size={150} reaction={{ type: good ? 'jump' : 'nod', n: 1 }} tips={false}>
+            {message}
+          </BluStage>
+        ) : (
+          <p className="muted" style={{ maxWidth: 460, margin: '10px auto 12px' }}>{message}</p>
+        )}
+        <div className={`result-score ${passed ? 'grad-text' : ''}`} style={!passed ? { color: 'var(--danger-text)' } : undefined}>
+          {Math.round(shown)}%
+        </div>
+        <div style={{ fontSize: 18, fontWeight: 600 }}>
+          {fmtPoints(correct)} de {exercises.length} puntos
+        </div>
+        <div className="small muted" style={{ marginBottom: 22 }}>
+          {full} correctas{half > 0 && <span style={{ color: 'var(--warning)' }}> · {half} con medio punto por ortografía</span>}
+        </div>
+        <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button className="btn" onClick={onRestart}>
+            <RotateCcw size={16} /> Repetir
+          </button>
+          {typeof resultActions === 'function' ? resultActions(result) : resultActions}
+        </div>
+      </div>
+
+      {wrong.length > 0 && (
+        <div className="mt">
+          <h3>Revisa tus respuestas</h3>
+          <div className="stack stagger" style={{ gap: 8 }}>
+            {wrong.map(({ e, a }, k) => (
+              <div key={k} className={`review-item${a?.credit === 0.5 ? ' close' : ''}`}>
+                {a?.credit === 0.5 ? (
+                  <CircleAlert size={18} color="var(--warning)" style={{ flexShrink: 0, marginTop: 3 }} />
+                ) : (
+                  <XCircle size={18} color="var(--danger)" style={{ flexShrink: 0, marginTop: 3 }} />
+                )}
+                <div>
+                  <div className="small muted">{e.type === 'listen' ? 'Dictado' : e.type === 'order' ? 'Ordenar' : e.type === 'match' ? 'Parejas' : rich(e.q)}</div>
+                  {a?.given &&
+                    (a.credit === 0.5 ? (
+                      <div style={{ color: 'var(--warning-text)' }}>Escribiste: {a.given} · medio punto</div>
+                    ) : (
+                      <div style={{ color: 'var(--danger-text)', textDecoration: 'line-through' }}>{a.given}</div>
+                    ))}
+                  <div style={{ color: 'var(--success)', fontWeight: 600 }}>{answerLine(e)}</div>
+                  {'explain' in e && e.explain && <div className="small muted">{rich(e.explain)}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

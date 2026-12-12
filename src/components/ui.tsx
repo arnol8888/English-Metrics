@@ -1,5 +1,5 @@
 import { Check, Volume2 } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { speak } from '../lib/speech';
 import { useProgress } from '../store/progress';
 
@@ -12,14 +12,20 @@ export function ProgressBar({ value, color, style }: { value: number; color?: st
   );
 }
 
-export function Ring({ value, size = 64, stroke = 7, color = '#7c5cff', label }: { value: number; size?: number; stroke?: number; color?: string; label?: ReactNode }) {
+export function Ring({ value, size = 64, stroke = 7, color = 'var(--accent)', label }: { value: number; size?: number; stroke?: number; color?: string; label?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(1, value));
+  const target = Math.max(0, Math.min(1, value));
+  // Start empty and fill in, so rings animate when a page opens.
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const t = requestAnimationFrame(() => setV(target));
+    return () => cancelAnimationFrame(t);
+  }, [target]);
   return (
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#212a3d" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--track)" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -30,7 +36,7 @@ export function Ring({ value, size = 64, stroke = 7, color = '#7c5cff', label }:
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          style={{ transition: 'stroke-dashoffset 0.5s' }}
+          style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1)' }}
         />
       </svg>
       <div className="ring-label" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: size / 4.6 }}>

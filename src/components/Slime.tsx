@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSpeaking } from '../lib/speech';
 import { useProgress } from '../store/progress';
+import { eyeOffset, watchPointer } from '../lib/look';
+import { sfx } from '../lib/sfx';
 
 /**
  * Blu, the English Metrics teacher: an original round blue slime with big eyes,
@@ -11,12 +13,51 @@ export const TEACHER_NAME = 'Blu';
 
 export type SlimeMood = 'idle' | 'talk' | 'happy' | 'close' | 'sad' | 'think';
 
-export function Slime({ mood = 'idle', size = 96, style, title }: { mood?: SlimeMood; size?: number; style?: CSSProperties; title?: string }) {
+/** One-shot moves Blu makes in reply to something: an answer, a click, a result. */
+export type SlimeReaction = 'jump' | 'shake' | 'wobble' | 'nod' | 'squish' | 'spin';
+
+export interface Reaction {
+  type: SlimeReaction;
+  /** Change this number to play the same move again. */
+  n: number;
+}
+
+interface SlimeProps {
+  mood?: SlimeMood;
+  size?: number;
+  style?: CSSProperties;
+  title?: string;
+  /** Eyes follow the mouse pointer. */
+  track?: boolean;
+  reaction?: Reaction | null;
+  /** Colour of the cap's tassel, e.g. the learner's level colour. */
+  tassel?: string;
+}
+
+export function Slime({ mood = 'idle', size = 96, style, title, track, reaction, tassel = '#ffc94d' }: SlimeProps) {
   const happy = mood === 'happy';
   const mouthOpen = mood === 'talk' || happy;
+  const uid = useId().replace(/:/g, '');
+  const ref = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    if (!track) return;
+    const el = ref.current;
+    if (!el) return;
+    return watchPointer((x, y) => {
+      if (x < 0) return;
+      const r = el.getBoundingClientRect();
+      const o = eyeOffset(r.left + r.width / 2, r.top + r.height * 0.55, x, y);
+      el.style.setProperty('--lx', `${o.x.toFixed(2)}px`);
+      el.style.setProperty('--ly', `${o.y.toFixed(2)}px`);
+    });
+  }, [track]);
+
+  const eyeY = mood === 'sad' ? 70 : 67;
   return (
     <svg
-      className={`slime slime-${mood}`}
+      ref={ref}
+      className={`slime slime-${mood}${track ? ' slime-track' : ''}`}
       width={size}
       height={size}
       viewBox="0 0 120 120"
@@ -25,12 +66,16 @@ export function Slime({ mood = 'idle', size = 96, style, title }: { mood?: Slime
       aria-label={title ?? `${TEACHER_NAME}, tu maestro`}
     >
       <defs>
-        <radialGradient id="slime-body" cx="40%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#8fe3ff" />
-          <stop offset="55%" stopColor="#3f9bff" />
-          <stop offset="100%" stopColor="#2a5fe0" />
+        <radialGradient id={`${uid}-body`} cx="40%" cy="30%" r="80%">
+          <stop offset="0%" stopColor="#9ae8ff" />
+          <stop offset="50%" stopColor="#45a0ff" />
+          <stop offset="100%" stopColor="#2a5be0" />
         </radialGradient>
-        <linearGradient id="slime-cap" x1="0" y1="0" x2="0" y2="1">
+        <radialGradient id={`${uid}-glow`} cx="50%" cy="85%" r="60%">
+          <stop offset="0%" stopColor="#bff1ff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#bff1ff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${uid}-cap`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3a2f7a" />
           <stop offset="100%" stopColor="#221b4f" />
         </linearGradient>
@@ -38,72 +83,81 @@ export function Slime({ mood = 'idle', size = 96, style, title }: { mood?: Slime
 
       <ellipse className="slime-shadow" cx="60" cy="106" rx="38" ry="5" fill="#000" opacity="0.28" />
 
-      <g className="slime-body">
-        {/* Round mound with a soft, wavy base */}
-        <path
-          d="M14 90 C 12 60, 32 36, 60 36 C 88 36, 108 60, 106 90 C 106 99, 98 102, 90 99 C 83 104, 74 101, 67 103 C 60 105, 53 101, 46 103 C 38 104, 31 100, 26 101 C 18 102, 14 97, 14 90 Z"
-          fill="url(#slime-body)"
-          stroke="#1f4fc4"
-          strokeWidth="2"
-        />
-        {/* Shine */}
-        <ellipse cx="38" cy="54" rx="9" ry="5.5" fill="#fff" opacity="0.55" transform="rotate(-25 38 54)" />
-        <circle cx="50" cy="47" r="2.4" fill="#fff" opacity="0.6" />
+      <g className={`slime-react${reaction ? ` r-${reaction.type}` : ''}`} key={reaction ? `${reaction.type}-${reaction.n}` : 'none'}>
+        <g className="slime-body">
+          {/* Round mound with a soft, wavy base */}
+          <path
+            d="M14 90 C 12 60, 32 36, 60 36 C 88 36, 108 60, 106 90 C 106 99, 98 102, 90 99 C 83 104, 74 101, 67 103 C 60 105, 53 101, 46 103 C 38 104, 31 100, 26 101 C 18 102, 14 97, 14 90 Z"
+            fill={`url(#${uid}-body)`}
+            stroke="#1f4fc4"
+            strokeWidth="2"
+          />
+          {/* Inner light near the base: makes it look like jelly */}
+          <ellipse cx="60" cy="90" rx="34" ry="11" fill={`url(#${uid}-glow)`} />
+          {/* Shine */}
+          <ellipse className="slime-shine" cx="38" cy="54" rx="9" ry="5.5" fill="#fff" opacity="0.6" transform="rotate(-25 38 54)" />
+          <circle cx="50" cy="47" r="2.4" fill="#fff" opacity="0.65" />
 
-        {/* Cheeks */}
-        <ellipse cx="31" cy="80" rx="6" ry="3.6" fill="#ff7fb0" opacity={mood === 'sad' ? 0.25 : 0.5} />
-        <ellipse cx="89" cy="80" rx="6" ry="3.6" fill="#ff7fb0" opacity={mood === 'sad' ? 0.25 : 0.5} />
+          {/* Cheeks */}
+          <ellipse className="slime-cheek" cx="31" cy="80" rx="6" ry="3.6" fill="#ff7fb0" opacity={mood === 'sad' ? 0.25 : 0.5} />
+          <ellipse className="slime-cheek" cx="89" cy="80" rx="6" ry="3.6" fill="#ff7fb0" opacity={mood === 'sad' ? 0.25 : 0.5} />
 
-        {/* Eyes */}
-        <g className="slime-eyes">
-          {happy ? (
-            <>
-              <path d="M38 70 Q45 60 52 70" fill="none" stroke="#14213f" strokeWidth="3.6" strokeLinecap="round" />
-              <path d="M68 70 Q75 60 82 70" fill="none" stroke="#14213f" strokeWidth="3.6" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <ellipse cx="45" cy={mood === 'sad' ? 70 : 67} rx="6.5" ry={mood === 'think' ? 6 : 8} fill="#14213f" />
-              <ellipse cx="75" cy={mood === 'sad' ? 70 : 67} rx="6.5" ry={mood === 'think' ? 6 : 8} fill="#14213f" />
-              <circle cx={mood === 'think' ? 48 : 47} cy={mood === 'sad' ? 67 : 63.5} r="2.4" fill="#fff" />
-              <circle cx={mood === 'think' ? 78 : 77} cy={mood === 'sad' ? 67 : 63.5} r="2.4" fill="#fff" />
-              <circle cx="43" cy={mood === 'sad' ? 73 : 70} r="1.1" fill="#fff" opacity="0.8" />
-              <circle cx="73" cy={mood === 'sad' ? 73 : 70} r="1.1" fill="#fff" opacity="0.8" />
-            </>
-          )}
-        </g>
-
-        {/* Round glasses (the teacher's) */}
-        <g fill="none" stroke="#e9f2ff" strokeWidth="1.8" opacity="0.85">
-          <circle cx="45" cy="67" r="11" />
-          <circle cx="75" cy="67" r="11" />
-          <path d="M56 66 Q60 63 64 66" />
-        </g>
-
-        {/* Mouth */}
-        {mouthOpen ? (
-          <g className="slime-mouth">
-            <path d="M52 84 Q60 96 68 84 Z" fill="#14213f" />
-            <ellipse cx="60" cy="90" rx="3.6" ry="2" fill="#ff7fa4" />
+          {/* Eyes: the outer group follows the pointer, the inner one blinks */}
+          <g className="slime-look">
+            <g className="slime-eyes">
+              {happy ? (
+                <>
+                  <path d="M38 70 Q45 60 52 70" fill="none" stroke="#14213f" strokeWidth="3.6" strokeLinecap="round" />
+                  <path d="M68 70 Q75 60 82 70" fill="none" stroke="#14213f" strokeWidth="3.6" strokeLinecap="round" />
+                </>
+              ) : (
+                <>
+                  <ellipse cx="45" cy={eyeY} rx="6.5" ry={mood === 'think' ? 6 : 8} fill="#14213f" />
+                  <ellipse cx="75" cy={eyeY} rx="6.5" ry={mood === 'think' ? 6 : 8} fill="#14213f" />
+                  <circle cx={mood === 'think' ? 48 : 47} cy={mood === 'sad' ? 67 : 63.5} r="2.4" fill="#fff" />
+                  <circle cx={mood === 'think' ? 78 : 77} cy={mood === 'sad' ? 67 : 63.5} r="2.4" fill="#fff" />
+                  <circle cx="43" cy={mood === 'sad' ? 73 : 70} r="1.1" fill="#fff" opacity="0.8" />
+                  <circle cx="73" cy={mood === 'sad' ? 73 : 70} r="1.1" fill="#fff" opacity="0.8" />
+                </>
+              )}
+            </g>
           </g>
-        ) : mood === 'sad' ? (
-          <path d="M54 89 Q60 84 66 89" fill="none" stroke="#14213f" strokeWidth="2.6" strokeLinecap="round" />
-        ) : mood === 'think' ? (
-          <ellipse cx="62" cy="87" rx="3" ry="2.4" fill="#14213f" />
-        ) : (
-          <path d="M53 84 Q60 91 67 84" fill="none" stroke="#14213f" strokeWidth="2.6" strokeLinecap="round" />
-        )}
 
-        {/* Sweat drop when an answer was wrong */}
-        {mood === 'sad' && <path className="slime-drop" d="M96 52 Q100 60 96 63 Q92 60 96 52 Z" fill="#bfe9ff" />}
+          {/* Round glasses (the teacher's) */}
+          <g fill="none" stroke="#e9f2ff" strokeWidth="1.8" opacity="0.85">
+            <circle cx="45" cy="67" r="11" />
+            <circle cx="75" cy="67" r="11" />
+            <path d="M56 66 Q60 63 64 66" />
+          </g>
+          <path d="M37 61 Q41 58 45 59" fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.5" strokeLinecap="round" />
 
-        {/* Graduation cap */}
-        <g className="slime-cap" transform="rotate(-8 60 34)">
-          <path d="M44 36 Q60 30 76 36 L74 44 Q60 39 46 44 Z" fill="url(#slime-cap)" />
-          <path d="M30 31 L60 21 L90 31 L60 41 Z" fill="#3b3290" stroke="#5a4fd0" strokeWidth="1" />
-          <circle cx="60" cy="31" r="2" fill="#ffc94d" />
-          <path className="slime-tassel" d="M60 31 Q76 33 84 36 L84 46" fill="none" stroke="#ffc94d" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="84" cy="47.5" r="2.4" fill="#ffc94d" />
+          {/* Mouth */}
+          {mouthOpen ? (
+            <g className="slime-mouth">
+              <path d="M52 84 Q60 96 68 84 Z" fill="#14213f" />
+              <ellipse cx="60" cy="90" rx="3.6" ry="2" fill="#ff7fa4" />
+            </g>
+          ) : mood === 'sad' ? (
+            <path d="M54 89 Q60 84 66 89" fill="none" stroke="#14213f" strokeWidth="2.6" strokeLinecap="round" />
+          ) : mood === 'think' ? (
+            <ellipse cx="62" cy="87" rx="3" ry="2.4" fill="#14213f" />
+          ) : mood === 'close' ? (
+            <path d="M53 86 Q57 83 60 86 Q63 89 67 85" fill="none" stroke="#14213f" strokeWidth="2.6" strokeLinecap="round" />
+          ) : (
+            <path d="M53 84 Q60 91 67 84" fill="none" stroke="#14213f" strokeWidth="2.6" strokeLinecap="round" />
+          )}
+
+          {/* Sweat drop when an answer was wrong */}
+          {mood === 'sad' && <path className="slime-drop" d="M96 52 Q100 60 96 63 Q92 60 96 52 Z" fill="#bfe9ff" />}
+
+          {/* Graduation cap */}
+          <g className="slime-cap" transform="rotate(-8 60 34)">
+            <path d="M44 36 Q60 30 76 36 L74 44 Q60 39 46 44 Z" fill={`url(#${uid}-cap)`} />
+            <path d="M30 31 L60 21 L90 31 L60 41 Z" fill="#3b3290" stroke="#5a4fd0" strokeWidth="1" />
+            <circle cx="60" cy="31" r="2" fill={tassel} />
+            <path className="slime-tassel" d="M60 31 Q76 33 84 36 L84 46" fill="none" stroke={tassel} strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="84" cy="47.5" r="2.4" fill={tassel} />
+          </g>
         </g>
       </g>
 
@@ -126,26 +180,128 @@ export function Teacher({
   children,
   compact,
   style,
+  reaction,
 }: {
   mood?: SlimeMood;
   size?: number;
   children?: ReactNode;
   compact?: boolean;
   style?: CSSProperties;
+  reaction?: Reaction | null;
 }) {
   const show = useProgress((s) => s.settings.showTeacher !== false);
   const speaking = useSpeaking();
+  const [poke, setPoke] = useState<Reaction | null>(null);
   if (!show) return children ? <div className={`teacher-bubble alone${compact ? ' compact' : ''}`} style={style}>{children}</div> : null;
   const shown: SlimeMood = speaking && (mood === 'idle' || mood === 'think') ? 'talk' : mood;
   return (
     <div className={`teacher${compact ? ' compact' : ''}`} style={style}>
-      <Slime mood={shown} size={size} />
-      {children && <div className="teacher-bubble">{children}</div>}
+      <button
+        className="slime-btn"
+        onClick={() => {
+          sfx('boing');
+          setPoke({ type: 'squish', n: (poke?.n ?? 0) + 1 });
+        }}
+        title={`Hola, soy ${TEACHER_NAME}`}
+        aria-label={`${TEACHER_NAME}, tu maestro`}
+      >
+        <Slime mood={shown} size={size} track reaction={poke ?? reaction} />
+      </button>
+      {children && <div className="teacher-bubble bubble-in">{children}</div>}
     </div>
   );
 }
 
-const PRAISE = ['¡Excelente!', '¡Muy bien!', '¡Perfecto!', '¡Así se hace!', '¡Genial!'];
+/** Short tips Blu gives when you click on it. Written for this app. */
+export const BLU_TIPS = [
+  'Repasa un poco cada día: 10 minutos diarios valen más que dos horas una vez por semana.',
+  'Di las frases en voz alta. Tu boca también necesita practicar.',
+  'Cuando aprendas una palabra nueva, inventa una frase tuya con ella.',
+  'Equivocarte es parte de aprender. Cada error te enseña algo.',
+  'Escucha la pronunciación y repítela justo después, como un eco.',
+  'En inglés el verbo casi siempre va justo después del sujeto: "I play", "She works".',
+  '¿Sabías que "actually" significa "en realidad" y no "actualmente"?',
+  'Las preguntas en presente usan "do" o "does": "Do you like tea?"',
+  'Agrupa el vocabulario por temas: comida, viajes, trabajo. Se recuerda mejor.',
+  'Lee en inglés algo que te guste: canciones, noticias, recetas.',
+  '"Since" va con un momento (since 2020) y "for" con un periodo (for two years).',
+  'Pon tu teléfono en inglés unos días. Aprenderás palabras sin darte cuenta.',
+];
+
+/**
+ * Blu on a stage: a soft glowing aura, floating lights and a lit floor.
+ * Click Blu to make it bounce and hear a tip.
+ */
+export function BluStage({
+  mood = 'idle',
+  size = 200,
+  reaction,
+  tassel,
+  children,
+  tips = true,
+  className = '',
+}: {
+  mood?: SlimeMood;
+  size?: number;
+  reaction?: Reaction | null;
+  tassel?: string;
+  /** Speech bubble shown above Blu. */
+  children?: ReactNode;
+  /** Show a tip in the bubble when Blu is clicked. */
+  tips?: boolean;
+  className?: string;
+}) {
+  const speaking = useSpeaking();
+  const [poke, setPoke] = useState<Reaction | null>(null);
+  const [tip, setTip] = useState<number | null>(null);
+  const start = useMemo(() => Math.floor(Math.random() * BLU_TIPS.length), []);
+  const shown: SlimeMood = speaking && (mood === 'idle' || mood === 'think') ? 'talk' : tip !== null && mood === 'idle' ? 'talk' : mood;
+
+  useEffect(() => {
+    if (tip === null) return;
+    const t = setTimeout(() => setTip(null), 7000);
+    return () => clearTimeout(t);
+  }, [tip]);
+
+  const onPoke = () => {
+    sfx('boing');
+    const n = (poke?.n ?? 0) + 1;
+    setPoke({ type: n % 3 === 0 ? 'spin' : 'squish', n });
+    if (tips) setTip((t) => ((t ?? start) + 1) % BLU_TIPS.length);
+  };
+
+  return (
+    <div className={`blu-stage ${className}`} style={{ '--blu-size': `${size}px` } as CSSProperties}>
+      {(children || tip !== null) && (
+        <div className="stage-bubble bubble-in" key={tip ?? 'main'}>
+          {tip !== null ? (
+            <>
+              <div className="stage-tip-label">Consejo de {TEACHER_NAME}</div>
+              {BLU_TIPS[tip]}
+            </>
+          ) : (
+            children
+          )}
+        </div>
+      )}
+      <div className="stage-body">
+        <div className="stage-aura" aria-hidden />
+        <div className="stage-ring" aria-hidden />
+        <div className="stage-motes" aria-hidden>
+          {Array.from({ length: 8 }, (_, k) => (
+            <i key={k} style={{ '--k': k } as CSSProperties} />
+          ))}
+        </div>
+        <button className="slime-btn stage-slime" onClick={onPoke} title={`Toca a ${TEACHER_NAME}`} aria-label={`Toca a ${TEACHER_NAME} para un consejo`}>
+          <Slime mood={shown} size={size} track reaction={poke ?? reaction} tassel={tassel} />
+        </button>
+        <div className="stage-floor" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+const PRAISE = ['¡Excelente!', '¡Muy bien!', '¡Perfecto!', '¡Así se hace!', '¡Genial!', '¡Brillante!', '¡Eso es!'];
 const NEARLY = ['¡Casi! Solo revisa la ortografía.', '¡Muy cerca! Fíjate en cómo se escribe.'];
 const CHEER = ['No pasa nada, así se aprende.', 'Sin problema, la próxima sale.', 'Fíjate en la respuesta y sigue.'];
 
@@ -156,3 +312,5 @@ export function teacherLine(credit: number, seed: number) {
 }
 
 export const moodFor = (credit: number): SlimeMood => (credit === 1 ? 'happy' : credit > 0 ? 'close' : 'sad');
+
+export const reactionFor = (credit: number): SlimeReaction => (credit === 1 ? 'jump' : credit > 0 ? 'wobble' : 'shake');

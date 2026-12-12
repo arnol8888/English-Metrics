@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Download, Play, Trash2, Upload } from 'lucide-react';
+import { Download, Moon, Play, Sun, Trash2, Upload } from 'lucide-react';
+import { sfx, type Sfx } from '../lib/sfx';
 import { RefreshCw } from 'lucide-react';
 import { BUILTIN_VOICE, speak, useEnglishVoices } from '../lib/speech';
 import { EXTRA_SPOKEN } from '../lib/speechKey';
@@ -61,6 +62,72 @@ export default function SettingsPage() {
             aria-label="Mostrar a Blu"
             onClick={() => update({ showTeacher: settings.showTeacher === false })}
           />
+        </div>
+      </div>
+
+      <div className="card stack mb" style={{ gap: 18 }}>
+        <h2 style={{ margin: 0 }}>Apariencia</h2>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Tema</div>
+            <div className="small muted">Modo oscuro para la noche, modo claro para el día. También puedes cambiarlo desde el menú.</div>
+          </div>
+          <div className="segmented" role="radiogroup" aria-label="Tema">
+            {(['dark', 'light'] as const).map((t) => (
+              <button
+                key={t}
+                role="radio"
+                aria-checked={(settings.theme ?? 'dark') === t}
+                className={(settings.theme ?? 'dark') === t ? 'on' : ''}
+                onClick={() => update({ theme: t })}
+              >
+                {t === 'dark' ? <Moon size={16} /> : <Sun size={16} />} {t === 'dark' ? 'Oscuro' : 'Claro'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="card stack mb" style={{ gap: 18 }}>
+        <h2 style={{ margin: 0 }}>Sonidos</h2>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Efectos de sonido</div>
+            <div className="small muted">Un sonido al acertar, otro al fallar y otro para el medio punto. Funcionan sin internet.</div>
+          </div>
+          <button
+            className={`switch${settings.sounds !== false ? ' on' : ''}`}
+            aria-label="Efectos de sonido"
+            onClick={() => update({ sounds: settings.sounds === false })}
+          />
+        </div>
+        <div className="field">
+          <label>Volumen: {Math.round((settings.soundVolume ?? 0.6) * 100)}%</label>
+          <input
+            type="range"
+            className="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={settings.soundVolume ?? 0.6}
+            disabled={settings.sounds === false}
+            onChange={(e) => update({ soundVolume: Number(e.target.value) })}
+            onPointerUp={() => sfx('correct')}
+          />
+        </div>
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+          {(
+            [
+              ['correct', 'Correcto'],
+              ['half', 'Medio punto'],
+              ['wrong', 'Error'],
+              ['finish', 'Examen aprobado'],
+            ] as [Sfx, string][]
+          ).map(([k, label]) => (
+            <button key={k} className="btn btn-sm" onClick={() => sfx(k, true)}>
+              <Play size={14} /> {label}
+            </button>
+          ))}
         </div>
       </div>
 

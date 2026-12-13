@@ -7,3 +7,4 @@ release/
 coverage/
 .speech/
 public/speech/
+__pycache__/

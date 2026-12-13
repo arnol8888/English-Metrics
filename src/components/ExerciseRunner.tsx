@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import Tip from './Tip';
 import { ArrowRight, CheckCircle2, CircleAlert, Flame, Lightbulb, RotateCcw, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
 import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
@@ -109,7 +110,9 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   const typingTimer = useRef(0);
   const heard = () => {
     if (submitted) return;
-    setTyping(true);
+    // This runs in the capture phase, before the field's own onChange. Updating state right here
+    // re-renders the field with its old value and the first letter typed was lost, so wait a tick.
+    window.setTimeout(() => setTyping(true), 0);
     window.clearTimeout(typingTimer.current);
     typingTimer.current = window.setTimeout(() => setTyping(false), 900);
   };
@@ -333,9 +336,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             )}
           </div>
           {!showTeacher && hint > 0 && !submitted && (
-            <div className="tip" style={{ marginTop: 0, marginBottom: 12 }}>
-              <Lightbulb size={16} /> {hintFor(ex, hint as 1 | 2)}
-            </div>
+            <Tip style={{ marginTop: 0, marginBottom: 12 }}>{hintFor(ex, hint as 1 | 2)}</Tip>
           )}
           {ex.type === 'mc' && <MCQ ex={ex} {...props} />}
           {ex.type === 'fill' && <Fill ex={ex} {...props} />}

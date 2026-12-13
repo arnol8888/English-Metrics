@@ -1,8 +1,8 @@
-import { Lightbulb } from 'lucide-react';
 import type { Unit } from '../content/types';
 import { rich } from '../lib/format';
 import { useProgress } from '../store/progress';
 import { SpeakButton } from './ui';
+import Tip from './Tip';
 
 export default function LessonView({ unit }: { unit: Unit }) {
   const showEs = useProgress((s) => s.settings.showTranslations);
@@ -53,10 +53,7 @@ export default function LessonView({ unit }: { unit: Unit }) {
             </div>
           )}
           {s.tip && (
-            <div className="tip">
-              <Lightbulb size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>{rich(s.tip)}</div>
-            </div>
+            <Tip>{rich(s.tip)}</Tip>
           )}
         </section>
       ))}

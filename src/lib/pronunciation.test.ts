@@ -44,3 +44,10 @@ describe('written pronunciation', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('dictionary file', () => {
+  it('reads Windows line endings the same as Unix ones', async () => {
+    const { parseDictionary } = await import('./pronunciation');
+    expect(parseDictionary('fine\tXq4\r\nkitchen\tab\r\n')).toEqual(parseDictionary('fine\tXq4\nkitchen\tab\n'));
+  });
+});

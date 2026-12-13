@@ -28,7 +28,7 @@ export function decode(codes: string): Phone[] {
 /** Parses the dictionary text into word → codes. */
 export function parseDictionary(text: string): Map<string, string> {
   const m = new Map<string, string>();
-  for (const line of text.split('\n')) {
+  for (const line of text.split(/\r?\n/)) {
     const tab = line.indexOf('\t');
     if (tab > 0) m.set(line.slice(0, tab), line.slice(tab + 1));
   }

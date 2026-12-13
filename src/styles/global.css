@@ -1381,3 +1381,86 @@ html.lang-leaving .lang-pick { animation: lang-out .38s var(--ease-out) forwards
 @media (prefers-reduced-motion: reduce) {
   .lang-flag, .lang-soon svg, .lang-card, .lang-item, .fr-level { animation: none !important; }
 }
+
+/* ------------------------------------------------------------------
+   Scroll rail: an animated scroll bar that also shows how much of the
+   page you have seen.
+------------------------------------------------------------------ */
+#main-scroll { scrollbar-width: none; }
+#main-scroll::-webkit-scrollbar { display: none; }
+
+.scroll-rail { position: fixed; z-index: 40; width: 18px; }
+.rail-track {
+  position: absolute; top: 0; bottom: 0; right: 5px; width: 6px; border-radius: 99px;
+  background: color-mix(in srgb, var(--track) 80%, transparent); cursor: pointer;
+  transition: width .3s var(--ease-out), right .3s var(--ease-out), background .3s;
+}
+.scroll-rail:hover .rail-track, .scroll-rail.is-dragging .rail-track { width: 10px; right: 4px; }
+
+.rail-seen {
+  position: absolute; left: 0; right: 0; top: 0; border-radius: inherit;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent-2) 60%, transparent));
+  transition: height .5s var(--ease-out);
+}
+.rail-flow {
+  position: absolute; left: 0; right: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 10px,
+    color-mix(in srgb, var(--accent-2) 55%, transparent) 10px 14px,
+    transparent 14px 26px);
+  background-size: 100% 26px;
+  -webkit-mask: linear-gradient(to bottom, #000 0, #000 55%, transparent);
+  mask: linear-gradient(to bottom, #000 0, #000 55%, transparent);
+  opacity: .55; animation: rail-flow 1.3s linear infinite;
+}
+.scroll-rail.at-start .rail-flow { opacity: .9; }
+
+.rail-thumb {
+  position: absolute; left: -2px; right: -2px; border-radius: 99px; cursor: grab;
+  background: linear-gradient(to bottom, #c3b5ff, #8ad6ff); touch-action: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset, 0 0 14px var(--glow), 0 2px 6px rgba(0, 0, 0, .35);
+  transition: height .35s var(--ease-out), box-shadow .3s, transform .3s var(--ease-spring);
+  overflow: hidden;
+}
+.rail-thumb::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -60%; height: 60%;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, .55), transparent);
+  animation: rail-shine 2.8s var(--ease-out) infinite;
+}
+.rail-grip {
+  position: absolute; left: 50%; top: 50%; width: 2px; height: 12px; margin: -6px 0 0 -1px;
+  border-radius: 2px; background: rgba(255, 255, 255, .7); opacity: 0; transition: opacity .25s;
+}
+.scroll-rail:hover .rail-grip, .scroll-rail.is-dragging .rail-grip { opacity: 1; }
+.scroll-rail.is-dragging .rail-thumb { cursor: grabbing; box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 22px var(--glow); }
+.scroll-rail.at-start .rail-thumb { animation: rail-nudge 2.4s var(--ease-out) infinite; }
+
+.rail-bubble {
+  position: absolute; right: 22px; height: 30px; padding: 0 11px; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; pointer-events: none;
+  background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border-strong);
+  color: var(--text-2); font: 500 12.5px var(--font); box-shadow: var(--shadow);
+  opacity: 0; transform: translateX(8px) scale(.94);
+  transition: opacity .25s var(--ease-out), transform .35s var(--ease-spring), top .12s linear;
+}
+.rail-bubble b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.scroll-rail.is-active .rail-bubble, .scroll-rail.is-dragging .rail-bubble, .scroll-rail:hover .rail-bubble {
+  opacity: 1; transform: none;
+}
+.scroll-rail.is-done .rail-bubble { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.scroll-rail.is-done .rail-seen { background: linear-gradient(to bottom, color-mix(in srgb, var(--success) 35%, transparent), color-mix(in srgb, var(--success) 55%, transparent)); }
+
+[data-theme='light'] .rail-track { background: rgba(20, 30, 60, .08); }
+
+@keyframes rail-flow { from { background-position: 0 0; } to { background-position: 0 26px; } }
+@keyframes rail-shine { 0%, 40% { transform: translateY(0); } 100% { transform: translateY(400%); } }
+@keyframes rail-nudge {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(6px); }
+  90% { transform: translateY(-1px); }
+}
+[data-motion='soft'] .rail-thumb::after, [data-motion='soft'] .scroll-rail.at-start .rail-thumb { animation: none; }
+[data-motion='soft'] .rail-flow { animation-duration: 2.6s; }
+@media (prefers-reduced-motion: reduce) {
+  .rail-flow, .rail-thumb::after, .scroll-rail.at-start .rail-thumb { animation: none; }
+}

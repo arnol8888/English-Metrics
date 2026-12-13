@@ -1,3 +1,5 @@
+import Flag from '../components/Flag';
+import { LANGUAGES } from '../lib/languages';
 import Pron from '../components/Pron';
 import { useRef, useState } from 'react';
 import { Download, Feather, Moon, Play, Sparkles, Sun, Trash2, Upload } from 'lucide-react';
@@ -34,6 +36,25 @@ export default function SettingsPage() {
 
       <div className="card stack mb" style={{ gap: 18 }}>
         <h2 style={{ margin: 0 }}>Perfil</h2>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Idioma que aprendes</div>
+            <div className="small muted">Inglés o francés. También puedes cambiarlo desde el menú de la izquierda.</div>
+          </div>
+          <div className="segmented" role="radiogroup" aria-label="Idioma que aprendes">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.id}
+                role="radio"
+                aria-checked={(settings.language ?? 'en') === l.id}
+                className={(settings.language ?? 'en') === l.id ? 'on' : ''}
+                onClick={() => update({ language: l.id })}
+              >
+                <Flag lang={l.id} size={20} /> {l.name}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="field">
           <label>¿Cómo te llamas?</label>
           <input className="input" value={settings.name} placeholder="Tu nombre" onChange={(e) => update({ name: e.target.value })} />

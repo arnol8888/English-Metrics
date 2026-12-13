@@ -15,6 +15,8 @@ import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import SyllabusPage from './pages/SyllabusPage';
 import PracticePage from './pages/PracticePage';
+import LanguagePicker from './pages/LanguagePicker';
+import FrenchHome from './pages/FrenchHome';
 import { NoEnglishVoiceToast } from './components/VoiceNotice';
 import { useProgress } from './store/progress';
 import { startMotion } from './lib/motion';
@@ -40,6 +42,19 @@ function useMotion() {
     document.documentElement.dataset.motion = motion;
   }, [motion]);
   useEffect(() => startMotion(), []);
+}
+
+/** French has no lessons yet: its home page and Ajustes. */
+function FrenchScreens() {
+  const { pathname } = useLocation();
+  return (
+    <div className="screen" key={`fr${pathname}`}>
+      <Routes>
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<FrenchHome />} />
+      </Routes>
+    </div>
+  );
 }
 
 /** Pages fade and rise in when you move between sections. */
@@ -74,9 +89,26 @@ function Screens() {
 export default function App() {
   useTheme();
   useMotion();
+  const language = useProgress((s) => s.settings.language);
+  if (!language) {
+    return (
+      <HashRouter>
+        <div className="app app-picker">
+          <div className="aurora" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </div>
+          <main className="main">
+            <LanguagePicker />
+          </main>
+        </div>
+      </HashRouter>
+    );
+  }
   return (
     <HashRouter>
-      <div className="app">
+      <div className={`app lang-${language}`} key={language}>
         <div className="aurora" aria-hidden>
           <i />
           <i />
@@ -85,7 +117,7 @@ export default function App() {
         <Sidebar />
         <main className="main" id="main-scroll">
           <ScrollTop />
-          <Screens />
+          {language === 'fr' ? <FrenchScreens /> : <Screens />}
         </main>
         <NoEnglishVoiceToast />
       </div>

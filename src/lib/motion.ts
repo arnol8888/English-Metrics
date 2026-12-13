@@ -5,7 +5,7 @@
  */
 
 const GLOW = '.card, .unit-row, .option, .mode-card, .flashcard';
-const TILT = '.card-hover, .mode-card';
+const TILT = '.card-hover, .mode-card, .lang-card';
 const RIPPLE = '.btn, .option, .chip-btn, .token, .segmented button, .theme-toggle';
 const REVEAL = '.lesson-section, .reveal';
 

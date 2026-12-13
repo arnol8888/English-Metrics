@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BarChart3, BookOpen, Captions, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sun } from 'lucide-react';
+import { BarChart3, BookOpen, Captions, Check, ChevronDown, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sparkles, Sun } from 'lucide-react';
 import { ALL_UNITS } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
 import { Slime } from './Slime';
 import { CountUp, ProgressBar } from './ui';
+import Flag from './Flag';
+import { LANGUAGES, languageInfo } from '../lib/languages';
+import { sfx } from '../lib/sfx';
 
 type NavItem = { to: string; label: string; icon: typeof Home; end?: boolean };
 
@@ -28,6 +31,68 @@ const groups: { title: string; links: NavItem[] }[] = [
   },
 ];
 
+/** French has no lessons yet, so its menu only has the home page. */
+const frenchGroups: { title: string; links: NavItem[] }[] = [{ title: '', links: [{ to: '/', label: 'Inicio', icon: Home, end: true }] }];
+
+/** The language being learned, under the logo. Click it to switch. */
+function LanguageSwitch() {
+  const lang = useProgress((s) => s.settings.language);
+  const update = useProgress((s) => s.updateSettings);
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const info = languageInfo(lang);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', away);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('pointerdown', away);
+      window.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="lang-switch" ref={box}>
+      <button className={`lang-current${open ? ' open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} title="Cambiar el idioma que aprendes">
+        <Flag lang={info.id} size={24} />
+        <span className="lang-current-text">
+          <span className="lang-current-label">Aprendiendo</span>
+          <span className="lang-current-name">{info.name}</span>
+        </span>
+        <ChevronDown size={16} className="lang-chevron" />
+      </button>
+      {open && (
+        <div className="lang-menu" role="menu">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.id}
+              role="menuitemradio"
+              aria-checked={l.id === info.id}
+              className={`lang-item${l.id === info.id ? ' on' : ''}`}
+              onClick={() => {
+                setOpen(false);
+                if (l.id === info.id) return;
+                sfx('whoosh');
+                update({ language: l.id });
+                navigate('/');
+              }}
+            >
+              <Flag lang={l.id} size={26} />
+              <span className="lang-item-text">
+                <span className="lang-item-name">{l.name}</span>
+                <span className="lang-item-native">{l.ready ? l.native : <><Sparkles size={11} /> Muy pronto</>}</span>
+              </span>
+              {l.id === info.id && <Check size={16} className="lang-check" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function normalizeSearch(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
@@ -46,6 +111,8 @@ export default function Sidebar() {
   const goal = useProgress((s) => s.settings.dailyGoal);
   const theme = useProgress((s) => s.settings.theme ?? 'dark');
   const updateSettings = useProgress((s) => s.updateSettings);
+  const lang = useProgress((s) => s.settings.language ?? 'en');
+  const navGroups = lang === 'fr' ? frenchGroups : groups;
   const [q, setQ] = useState('');
   const navigate = useNavigate();
 
@@ -63,10 +130,13 @@ export default function Sidebar() {
         <div className="brand-logo"><Slime size={44} track /></div>
         <div>
           <div className="brand-name">English Metrics</div>
-          <div className="brand-sub">Tu maestro de inglés</div>
+          <div className="brand-sub">{languageInfo(lang).teacher}</div>
         </div>
       </div>
 
+      <LanguageSwitch />
+
+      {lang === 'en' && (
       <div className="search">
         <Search size={16} />
         <input
@@ -96,8 +166,9 @@ export default function Sidebar() {
           </div>
         )}
       </div>
+      )}
 
-      {groups.map((g) => (
+      {navGroups.map((g) => (
         <nav key={g.title || 'home'} className="nav-group">
           {g.title && <div className="nav-section">{g.title}</div>}
           {g.links.map(({ to, label, icon: Icon, end }) => (

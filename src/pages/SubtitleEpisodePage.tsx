@@ -4,6 +4,7 @@ import { ArrowLeft, Bookmark, BookmarkCheck, BookOpenCheck, Brain, ListChecks, M
 import { LEVELS, LEVEL_IDS } from '../content';
 import type { LevelId } from '../content/types';
 import ExerciseRunner from '../components/ExerciseRunner';
+import Pron from '../components/Pron';
 import { BluStage, TEACHER_NAME } from '../components/Slime';
 import { SpeakButton, pct } from '../components/ui';
 import { PASS_MARK } from '../lib/exams';
@@ -49,6 +50,7 @@ function WordRow({ w, saved, onToggle }: { w: WordInfo; saved: boolean; onToggle
             </span>
           )}
           {w.count > 1 && <span className="sub-count">×{w.count}</span>}
+          <Pron text={w.word} />
         </div>
         {w.es ? <div className="sub-word-es">{w.es}</div> : <div className="sub-word-es muted">No está en el curso: deduce el significado por la frase.</div>}
         <div className="sub-word-ex">
@@ -96,6 +98,8 @@ export default function SubtitleEpisodePage() {
   const [seed, setSeed] = useState(0);
   const [q, setQ] = useState('');
   const [voiceMissing, setVoiceMissing] = useState(false);
+  const [showPron, setShowPron] = useState(true);
+  const pronOff = settings.pronunciation === 'off';
   const tab: Tab = TABS.some((t) => t.id === tabParam) ? (tabParam as Tab) : 'vocab';
 
   const words = useMemo(() => (ep ? extractWords(ep.lines) : []), [ep?.lines]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -298,16 +302,27 @@ export default function SubtitleEpisodePage() {
 
       {tab === 'lines' && (
         <div className="fade-in">
-          <div className="search" style={{ maxWidth: 420 }}>
-            <Search size={16} />
-            <input placeholder="Buscar una palabra en los diálogos…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="row-between mb" style={{ flexWrap: 'wrap' }}>
+            <div className="search" style={{ maxWidth: 420, flex: 1, marginBottom: 0 }}>
+              <Search size={16} />
+              <input placeholder="Buscar una palabra en los diálogos…" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            {!pronOff && (
+              <label className="row small" style={{ gap: 8, cursor: 'pointer' }}>
+                <span className="muted">Ver cómo suena cada frase</span>
+                <button className={`switch${showPron ? ' on' : ''}`} role="switch" aria-checked={showPron} onClick={() => setShowPron((v) => !v)} />
+              </label>
+            )}
           </div>
           {voiceMissing && <div className="tip mb">Para escuchar estas frases necesitas una voz en inglés de Windows. Las palabras del curso sí tienen audio propio.</div>}
           <div className="sub-lines">
             {shownLines.slice(0, 1500).map((l, i) => (
               <div key={i} className="sub-line">
                 <span className="sub-time">{formatTime(l.t)}</span>
-                <span className="sub-text">{term ? <Highlight line={l.text} form={q.trim()} /> : l.text}</span>
+                <span className="sub-text">
+                  {term ? <Highlight line={l.text} form={q.trim()} /> : l.text}
+                  {showPron && !pronOff && <Pron text={l.text} className="pron-line" />}
+                </span>
                 <button className="icon-btn" title="Escuchar con la voz de Windows" onClick={() => sayLine(l.text)}>
                   <Volume2 size={15} />
                 </button>

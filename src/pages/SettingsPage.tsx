@@ -1,3 +1,4 @@
+import Pron from '../components/Pron';
 import { useRef, useState } from 'react';
 import { Download, Feather, Moon, Play, Sparkles, Sun, Trash2, Upload } from 'lucide-react';
 import { sfx, type Sfx } from '../lib/sfx';
@@ -187,6 +188,36 @@ export default function SettingsPage() {
         <div className="field">
           <label>Velocidad: {settings.rate.toFixed(2)}×</label>
           <input type="range" min={0.5} max={1.4} step={0.05} value={settings.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
+        </div>
+        <div className="row-between">
+          <div>
+            <div style={{ fontWeight: 600 }}>Pronunciación escrita</div>
+            <div className="small muted">
+              Debajo de cada palabra ves cómo suena. Fácil: escrita para hispanohablantes, la vocal con acento es la más fuerte. IPA: el alfabeto fonético de los diccionarios.
+            </div>
+            <div className="pron-sample">
+              I'm fine <Pron text="I'm fine" /> · kitchen <Pron text="kitchen" />
+            </div>
+          </div>
+          <div className="segmented" role="radiogroup" aria-label="Pronunciación escrita">
+            {(
+              [
+                ['es', 'Fácil'],
+                ['ipa', 'IPA'],
+                ['off', 'Ocultar'],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                role="radio"
+                aria-checked={(settings.pronunciation ?? 'es') === v}
+                className={(settings.pronunciation ?? 'es') === v ? 'on' : ''}
+                onClick={() => update({ pronunciation: v })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <button className="btn" onClick={() => speak(EXTRA_SPOKEN[0], { voiceURI: settings.voiceURI, rate: settings.rate })}>

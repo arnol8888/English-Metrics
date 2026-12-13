@@ -4,6 +4,7 @@ import { Check, RotateCcw, X } from 'lucide-react';
 import { speak } from '../lib/speech';
 import { shuffle } from '../lib/random';
 import { useProgress } from '../store/progress';
+import Pron from './Pron';
 import { SpeakButton } from './ui';
 
 export interface Card {
@@ -83,6 +84,7 @@ export default function Flashcards({ cards, onDone }: { cards: Card[]; onDone?: 
           <div className="flashcard-face">
             {card.tag && <span className="badge">{card.tag}</span>}
             <div className="flashcard-word">{card.en}</div>
+            <Pron text={card.en} className="pron-lg" />
             <SpeakButton text={card.en} />
             <div className="muted small">¿Qué significa? Haz clic para ver la respuesta</div>
           </div>

@@ -59,7 +59,13 @@
     },
     "portable": {
       "artifactName": "EnglishMetrics-Portable-${version}.exe"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ]
   },
   "dependencies": {
     "lucide-react": "^1.90.0",

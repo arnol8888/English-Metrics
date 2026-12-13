@@ -21,10 +21,14 @@ export type BluCue =
   | 'good'
   | 'retry'
   | 'passed'
-  | 'failed';
+  | 'failed'
+  | 'pickLanguage'
+  | 'frenchSoon';
 
 /** Written for this app. */
 export const BLU_LINES: Record<BluCue, BluLine[]> = {
+  pickLanguage: [{ en: 'Hi! Which language do you want to learn?', es: '¡Hola! ¿Qué idioma quieres aprender?' }],
+  frenchSoon: [{ en: "French is coming soon. I'm getting it ready!", es: 'El francés llega pronto. ¡Lo estoy preparando!' }],
   hello: [{ en: "Hi! I'm Blu. Let's learn English together!", es: '¡Hola! Soy Blu. ¡Aprendamos inglés juntos!' }],
   welcomeBack: [
     { en: 'Welcome back! Ready to practice?', es: '¡Bienvenido de nuevo! ¿Listo para practicar?' },

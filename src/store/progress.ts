@@ -24,7 +24,12 @@ export interface CardState {
   due: string; // YYYY-MM-DD
 }
 
+/** Languages the app can teach. */
+export type LearnLanguage = 'en' | 'fr';
+
 export interface Settings {
+  /** The language being learned. Empty until the learner picks one on the first screen. */
+  language?: LearnLanguage;
   voiceURI?: string;
   rate: number;
   showTranslations: boolean;

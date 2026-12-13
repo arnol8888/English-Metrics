@@ -6,8 +6,12 @@ import { ALL_UNITS } from '../src/content';
 import { EXTRA_SPOKEN, speechKey, spokenText } from '../src/lib/speechKey';
 import { BLU_ALL, bluKey } from '../src/lib/bluLines';
 
-/** Blu's own voice: warm and a little brighter than the course voice. */
-const BLU_VOICE = { voice: 'af_bella', speed: 1.05 };
+/**
+ * Blu's own voice: a cartoon voice. It is recorded a little slower and then raised
+ * by `pitch` semitones, which also speeds it up, so it ends up higher, brighter and
+ * at a lively pace (about 1.1x).
+ */
+const BLU_VOICE = { voice: 'af_bella', speed: 0.85, pitch: 4.5 };
 
 const out = process.argv[2] ?? '.speech/texts.json';
 const texts = new Set<string>(EXTRA_SPOKEN);
@@ -17,7 +21,7 @@ for (const u of ALL_UNITS) {
   for (const e of [...u.practice, ...u.exam]) if (e.type === 'listen') texts.add(e.text);
 }
 
-type Item = { key: string; text: string; voice?: string; speed?: number };
+type Item = { key: string; text: string; voice?: string; speed?: number; pitch?: number };
 const items = new Map<string, Item>();
 for (const t of texts) {
   const text = spokenText(t);

@@ -166,6 +166,8 @@ const EXTRA: Record<string, string> = {
   simile: 'S IH1 M AH0 L IY0',
   signposting: 'S AY1 N P OW2 S T IH0 NG',
   manoeuvre: 'M AH0 N UW1 V ER0',
+  maths: 'M AE1 TH S',
+  pe: 'P IY2 IY1',
 };
 
 /** One word's sounds, or null when the dictionary doesn't have it. British spellings fall back to American ones. */

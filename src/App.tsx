@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ScrollTop from './components/ScrollTop';
+import ScrollRail from './components/ScrollRail';
 import Dashboard from './pages/Dashboard';
 import LevelsPage from './pages/LevelsPage';
 import LevelPage from './pages/LevelPage';
@@ -119,6 +120,7 @@ export default function App() {
           <ScrollTop />
           {language === 'fr' ? <FrenchScreens /> : <Screens />}
         </main>
+        <ScrollRail />
         <NoEnglishVoiceToast />
       </div>
     </HashRouter>

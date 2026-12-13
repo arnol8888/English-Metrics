@@ -100,5 +100,9 @@ export const BLU_LINES: Record<BluCue, BluLine[]> = {
 /** Every line Blu can say, for the recording script. */
 export const BLU_ALL: BluLine[] = Object.values(BLU_LINES).flat();
 
-/** File key for one of Blu's lines. Blu has its own voice, so its files have their own names. */
-export const bluKey = (en: string) => `blu-${speechKey(en)}`;
+/**
+ * File key for one of Blu's lines. Blu has its own voice, so its files have their own names.
+ * The version changes whenever Blu's voice changes, so every line is recorded again.
+ */
+export const BLU_VOICE_VERSION = 2;
+export const bluKey = (en: string) => `blu${BLU_VOICE_VERSION}-${speechKey(en)}`;

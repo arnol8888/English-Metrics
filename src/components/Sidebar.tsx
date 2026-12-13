@@ -97,6 +97,22 @@ function normalizeSearch(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
+/** Words only match from their start, so "hora" finds "la hora" but not "ahora". */
+function searchText(s: string) {
+  return ' ' + normalizeSearch(s).replace(/[^a-z0-9']+/g, ' ');
+}
+
+/** Searchable text per topic: its names and keywords, then its summary and lesson sections. */
+const SEARCH_INDEX = new Map(
+  ALL_UNITS.map((u) => [
+    u.id,
+    {
+      main: searchText(`${u.level} ${u.title} ${u.titleEs} ${(u.keywords ?? []).join(' | ')}`),
+      extra: searchText(`${u.summary} ${u.lesson.map((s) => s.title).join(' | ')}`),
+    },
+  ]),
+);
+
 export default function Sidebar() {
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => liveStreak(s.streak));
@@ -117,11 +133,18 @@ export default function Sidebar() {
   const navigate = useNavigate();
 
   const results = useMemo(() => {
-    const t = normalizeSearch(q.trim());
-    if (t.length < 2) return [];
-    return ALL_UNITS.filter((u) =>
-      normalizeSearch(`${u.level} ${u.title} ${u.titleEs} ${u.summary}`).includes(t),
-    ).slice(0, 12);
+    const t = searchText(q).trimEnd();
+    if (t.length < 3) return [];
+    // Topics whose name or keywords match come first, then those where the
+    // word only shows up in the summary or a lesson section (e.g. "hora").
+    const strong: typeof ALL_UNITS = [];
+    const weak: typeof ALL_UNITS = [];
+    for (const u of ALL_UNITS) {
+      const idx = SEARCH_INDEX.get(u.id)!;
+      if (idx.main.includes(t)) strong.push(u);
+      else if (idx.extra.includes(t)) weak.push(u);
+    }
+    return [...strong, ...weak].slice(0, 12);
   }, [q]);
 
   return (

@@ -85,6 +85,8 @@ export interface Unit {
   vocab?: VocabItem[];
   practice: Exercise[];
   exam: Exercise[];
+  /** Extra words people may search for, in Spanish or English (e.g. "reloj"). */
+  keywords?: string[];
 }
 
 export interface Level {

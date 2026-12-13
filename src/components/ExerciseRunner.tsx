@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CheckCircle2, CircleAlert, Flame, Lightbulb, RotateCcw, X, XCircle } from 'lucide-react';
 import type { Exercise } from '../content/types';
 import { correctAnswerText, filledSentence, type Credit } from '../lib/grading';
@@ -104,6 +104,16 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
   // What Blu said out loud for this question, shown at the top of the bubble
   const [said, setSaid] = useState<BluLine | null>(null);
   const bluTalking = useBluTalking();
+  // Blu leans in and nods while the learner types or picks an answer
+  const [typing, setTyping] = useState(false);
+  const typingTimer = useRef(0);
+  const heard = () => {
+    if (submitted) return;
+    setTyping(true);
+    window.clearTimeout(typingTimer.current);
+    typingTimer.current = window.setTimeout(() => setTyping(false), 900);
+  };
+  useEffect(() => () => window.clearTimeout(typingTimer.current), []);
 
   const showTeacher = useProgress((st) => st.settings.showTeacher !== false);
   const ex = exercises[i];
@@ -288,7 +298,7 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             <div className="coach-stage">
               <div className={`coach-aura ${feedbackOn ? (last.credit === 1 ? 'ok' : last.credit ? 'close' : 'bad') : ''}`} aria-hidden />
               <button className="slime-btn" onClick={canHint ? askHint : () => sfx('boing')} title={canHint ? 'Pídele una pista a Blu' : TEACHER_NAME}>
-                <Slime mood={bluTalking && coachMood === 'think' ? 'talk' : coachMood} size={150} track reaction={react} />
+                <Slime mood={bluTalking && coachMood === 'think' ? 'talk' : coachMood} size={150} track reaction={react} listening={typing && !submitted && !bluTalking} />
               </button>
               {feedbackOn && last.credit === 1 && <Burst fire={react?.n ?? 1} count={18} spread={0.55} />}
             </div>
@@ -299,9 +309,23 @@ export default function ExerciseRunner({ exercises, mode, title, onFinish, onAns
             )}
           </aside>
         )}
-        <div className="exercise-card ex-enter" key={`${round}-${i}`}>
+        <div
+          className={`exercise-card ex-enter${submitted ? '' : ' awaiting'}${typing && !submitted ? ' heard' : ''}`}
+          key={`${round}-${i}`}
+          onInputCapture={heard}
+          onPointerDownCapture={heard}
+        >
           <div className="exercise-head">
-            <div className="exercise-kind">{KIND_LABEL[ex.type]}</div>
+            <div className="exercise-kind">
+              {KIND_LABEL[ex.type]}
+              {!submitted && (
+                <span className="await-dots" title="Esperando tu respuesta" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
+            </div>
             {!showTeacher && canHint && (
               <button className="hint-btn" onClick={askHint}>
                 <Lightbulb size={15} /> Pista

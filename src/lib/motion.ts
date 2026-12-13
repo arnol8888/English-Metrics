@@ -9,7 +9,7 @@ const TILT = '.card-hover, .mode-card';
 const RIPPLE = '.btn, .option, .chip-btn, .token, .segmented button, .theme-toggle';
 const REVEAL = '.lesson-section, .reveal';
 
-const calm = () =>
+export const calm = () =>
   document.documentElement.dataset.motion === 'soft' ||
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -83,6 +83,9 @@ export function startMotion(): void {
     { passive: true },
   );
 
+  // A pill slides under the chosen tab or option of tabs and segmented menus
+  startPills();
+
   // Sections rise in as they scroll into view
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(
@@ -107,4 +110,64 @@ export function startMotion(): void {
   new MutationObserver((list) => {
     for (const m of list) m.addedNodes.forEach((n) => n instanceof Element && watch(n.parentNode ?? n));
   }).observe(document.body, { childList: true, subtree: true });
+}
+
+const PILL_HOSTS = '.tabs, .segmented';
+const PILL_ACTIVE = ':scope > .tab.active, :scope > button.on';
+
+function placePills(): void {
+  document.querySelectorAll<HTMLElement>(PILL_HOSTS).forEach((host) => {
+    const on = host.querySelector<HTMLElement>(PILL_ACTIVE);
+    let pill = host.querySelector<HTMLElement>(':scope > .slide-pill');
+    if (!on) {
+      pill?.classList.add('gone');
+      return;
+    }
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.className = 'slide-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      host.prepend(pill);
+    }
+    if (!host.classList.contains('has-pill')) host.classList.add('has-pill');
+    const x = on.offsetLeft;
+    const y = on.offsetTop;
+    const w = on.offsetWidth;
+    const h = on.offsetHeight;
+    const next = `${x},${y},${w},${h}`;
+    if (pill.dataset.at === next && !pill.classList.contains('gone')) return;
+    const first = !pill.dataset.at || pill.classList.contains('gone');
+    pill.classList.toggle('instant', first || calm());
+    pill.classList.remove('gone');
+    pill.dataset.at = next;
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate(${x}px, ${y}px)`;
+    if (!first && !calm()) {
+      on.classList.remove('pill-landed');
+      void on.offsetWidth;
+      on.classList.add('pill-landed');
+    }
+  });
+}
+
+function startPills(): void {
+  let queued = 0;
+  const queue = () => {
+    if (!queued) queued = requestAnimationFrame(() => {
+      queued = 0;
+      placePills();
+    });
+  };
+  queue();
+  new MutationObserver((list) => {
+    for (const m of list) {
+      const t = m.target as Element;
+      if (m.type === 'attributes' && (t.classList.contains('slide-pill') || t.closest('svg'))) continue;
+      queue();
+      return;
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', queue);
+  document.fonts?.ready.then(queue);
 }

@@ -1098,3 +1098,181 @@ h3 { font-size: 16px; margin: 0 0 8px; }
 .pron-sample { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; color: var(--text-2); }
 [data-theme='light'] .pron { color: var(--accent); }
 @keyframes pron-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   Alive layer: Blu moves on its own, the exercise waits for you,
+   bars keep moving and menus slide
+   ===================================================================== */
+
+/* ---------- Blu does little things by itself ---------- */
+.slime .slime-act { transform-box: view-box; transform-origin: 60px 104px; }
+.slime .slime-glance { transition: transform .35s var(--ease-out); }
+.slime .slime-cheek { transform-box: fill-box; transform-origin: center; animation: cheek-glow 3.2s ease-in-out infinite; }
+.slime .slime-tassel { animation-name: tassel-swing; }
+@keyframes tassel-swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(9deg); } }
+@keyframes cheek-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14, 1.08); } }
+
+.act-hop .slime-act { animation: act-hop 1.3s var(--ease-out); }
+.act-hop .slime-shadow { transform-box: fill-box; transform-origin: center; animation: act-hop-shadow 1.3s var(--ease-out); }
+.act-bounce .slime-act { animation: act-bounce 1.3s ease-in-out; }
+.act-wiggle .slime-act { animation: act-wiggle 1.2s ease-in-out; }
+.act-stretch .slime-act { animation: act-stretch 1.4s var(--ease-out); }
+.act-peek .slime-act { animation: act-peek 1.45s ease-in-out; }
+.act-glance .slime-glance { animation: act-glance 1.45s ease-in-out; }
+.act-look-up .slime-glance { animation: act-look-up 1.45s ease-in-out; }
+.act-blink2 .slime-eyes { animation: act-blink2 1s ease-in-out; }
+@keyframes act-hop {
+  0% { transform: none; }
+  14% { transform: scale(1.1, .88); }
+  38% { transform: translateY(-16px) scale(.94, 1.07); }
+  60% { transform: translateY(0) scale(1.1, .9); }
+  78% { transform: scale(.98, 1.03); }
+  100% { transform: none; }
+}
+@keyframes act-hop-shadow { 0%, 100% { transform: none; opacity: .28; } 38% { transform: scale(.7); opacity: .14; } }
+@keyframes act-bounce {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(-6px) scale(.97, 1.04); } 35% { transform: scale(1.06, .94); }
+  55% { transform: translateY(-4px) scale(.98, 1.03); } 70% { transform: scale(1.04, .96); }
+}
+@keyframes act-wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg) scale(1.03, .97); } 45% { transform: rotate(5deg) scale(.98, 1.02); } 70% { transform: rotate(-3deg); } 85% { transform: rotate(1.5deg); } }
+@keyframes act-stretch { 0%, 100% { transform: none; } 30% { transform: scale(.9, 1.14); } 55% { transform: scale(.92, 1.12); } 75% { transform: scale(1.08, .92); } }
+@keyframes act-peek { 0%, 100% { transform: none; } 25%, 60% { transform: translateX(5px) rotate(7deg); } 80% { transform: translateX(-2px) rotate(-2deg); } }
+@keyframes act-glance { 0%, 100% { transform: none; } 20%, 42% { transform: translate(-3.2px, .5px); } 58%, 82% { transform: translate(3.2px, .5px); } }
+@keyframes act-look-up { 0%, 100% { transform: none; } 25%, 75% { transform: translate(1.5px, -3px); } }
+@keyframes act-blink2 { 0%, 100%, 30%, 60% { transform: scaleY(1); } 15%, 45% { transform: scaleY(.1); } }
+
+/* Thinking: Blu sways and little bubbles rise from its head */
+.slime-think .slime-body { animation: slime-ponder 3.6s ease-in-out infinite; }
+@keyframes slime-ponder {
+  0%, 100% { transform: rotate(-2.5deg) scale(1.02, .98); }
+  50% { transform: rotate(2.5deg) scale(.99, 1.02); }
+}
+.slime-thought circle { transform-box: fill-box; transform-origin: center; opacity: 0; animation: thought-dot 2.4s ease-in-out infinite; }
+.slime-thought circle:nth-child(2) { animation-delay: .3s; }
+.slime-thought circle:nth-child(3) { animation-delay: .6s; }
+@keyframes thought-dot {
+  0% { opacity: 0; transform: translateY(3px) scale(.5); }
+  25%, 65% { opacity: .9; transform: none; }
+  100% { opacity: 0; transform: translateY(-3px) scale(.85); }
+}
+
+/* Listening: while you type or pick, Blu leans toward the card and nods */
+.slime-listening .slime-body { animation: slime-listen .55s ease-in-out infinite; }
+.slime-listening .slime-glance { transform: translate(3px, 2.5px); }
+@keyframes slime-listen { 0%, 100% { transform: rotate(4deg) scale(1.02, .98); } 50% { transform: rotate(4deg) scale(1.05, .94) translateY(1px); } }
+
+/* ---------- The exercise waits for your answer ---------- */
+.exercise-card { position: relative; isolation: isolate; transition: box-shadow .4s var(--ease-out); }
+.exercise-card.awaiting::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: -1;
+  background: conic-gradient(from var(--spin), transparent 0deg, rgba(124, 92, 255, .75) 60deg, rgba(63, 182, 255, .7) 120deg, transparent 180deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .55; animation: spin-border 5s linear infinite;
+}
+.exercise-card.awaiting.heard::before { opacity: .95; animation-duration: 1.6s; }
+.exercise-card.heard { box-shadow: var(--shadow), 0 0 36px var(--glow); }
+
+.exercise-kind { display: inline-flex; align-items: center; gap: 10px; }
+.await-dots { display: inline-flex; gap: 4px; align-items: center; }
+.await-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .3; animation: await-dot 1.4s ease-in-out infinite; }
+.await-dots i:nth-child(2) { animation-delay: .18s; }
+.await-dots i:nth-child(3) { animation-delay: .36s; }
+.heard .await-dots i { animation-duration: .6s; }
+@keyframes await-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+
+/* Options and word tiles float softly while they wait to be picked */
+.awaiting .option:not(.selected):not(:disabled), .awaiting .token:not(.used) { animation: tile-float 4.2s ease-in-out infinite; }
+.awaiting .option:nth-child(2), .awaiting .token:nth-child(2n) { animation-delay: -1.1s; }
+.awaiting .option:nth-child(3), .awaiting .token:nth-child(3n) { animation-delay: -2.2s; }
+.awaiting .option:nth-child(4), .awaiting .token:nth-child(5n) { animation-delay: -3.1s; }
+@keyframes tile-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.5px; } }
+
+/* An empty answer box gently calls you to type */
+.awaiting .text-input:not(:focus):placeholder-shown { animation: input-call 2.6s ease-in-out infinite; }
+@keyframes input-call { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); border-color: var(--border-strong); } 50% { box-shadow: 0 0 0 5px var(--accent-soft); border-color: var(--accent); } }
+.text-input { caret-color: var(--accent); }
+
+/* The check button wakes up once there is an answer to check */
+.exercise-actions .btn-primary:not(:disabled) { animation: ready-pulse 1.9s ease-in-out infinite; }
+.exercise-actions .btn-primary:not(:disabled)::after { animation: btn-sweep 2.6s ease-in-out infinite; }
+@keyframes ready-pulse { 0%, 100% { box-shadow: 0 8px 22px var(--glow), 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 10px 30px var(--glow), 0 0 0 7px transparent; } }
+@keyframes btn-sweep { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
+
+/* ---------- Bars keep moving ---------- */
+.bar > div::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .22;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 8px, transparent 8px 16px);
+  background-size: 22.6px 22.6px; animation: bar-stripes 1.1s linear infinite;
+}
+@keyframes bar-stripes { to { background-position: 22.6px 0; } }
+.exercise-top .bar > div { box-shadow: 0 0 0 0 var(--glow); animation: bar-glow 2.2s ease-in-out infinite; }
+@keyframes bar-glow { 0%, 100% { box-shadow: 0 0 6px var(--glow); } 50% { box-shadow: 0 0 16px var(--glow); } }
+
+/* ---------- Buttons ---------- */
+.btn svg { transition: transform .3s var(--ease-spring); }
+.btn:hover:not(:disabled) svg { animation: icon-wiggle .55s var(--ease-spring); }
+.btn:hover:not(:disabled) .lucide-arrow-right, .btn:hover:not(:disabled) .lucide-chevron-right,
+.btn:hover:not(:disabled) .lucide-play { animation: icon-nudge .8s ease-in-out infinite; }
+.btn:hover:not(:disabled) .lucide-arrow-left { animation: icon-nudge-back .8s ease-in-out infinite; }
+@keyframes icon-wiggle { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg) scale(1.15); } 60% { transform: rotate(8deg) scale(1.08); } }
+@keyframes icon-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }
+@keyframes icon-nudge-back { 0%, 100% { transform: none; } 50% { transform: translateX(-4px); } }
+.btn:active:not(:disabled) { filter: brightness(1.08); }
+.icon-btn svg { transition: transform .3s var(--ease-spring); }
+.icon-btn:hover svg { transform: scale(1.15) rotate(-8deg); }
+
+/* ---------- Menus ---------- */
+.sidebar .nav-link { animation: nav-rise .5s var(--ease-out) both; }
+.sidebar .nav-group:nth-of-type(2) .nav-link { animation-delay: .06s; }
+.sidebar .nav-group:nth-of-type(3) .nav-link { animation-delay: .12s; }
+.sidebar .nav-group:nth-of-type(4) .nav-link { animation-delay: .18s; }
+.sidebar .nav-link:nth-child(3) { animation-delay: .1s; }
+.sidebar .nav-link:nth-child(4) { animation-delay: .16s; }
+.sidebar .nav-link:nth-child(5) { animation-delay: .22s; }
+@keyframes nav-rise { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.nav-link::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(90deg, var(--accent-soft), transparent 80%);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out);
+}
+.nav-link { isolation: isolate; }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-link.active svg { animation: nav-icon-bob 2.8s ease-in-out infinite; color: var(--accent-text); }
+.nav-link.active::before { animation: nav-in .4s var(--ease-spring), nav-glow 2.4s ease-in-out .4s infinite; }
+@keyframes nav-icon-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) rotate(-6deg); } }
+@keyframes nav-glow { 0%, 100% { box-shadow: 0 0 4px var(--glow); } 50% { box-shadow: 0 0 14px var(--glow); } }
+.search-results { animation: menu-drop .28s var(--ease-out) both; transform-origin: top; }
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-6px) scaleY(.94); } to { opacity: 1; transform: none; } }
+
+/* Tabs and segmented menus: a pill slides to the option you pick */
+.tabs, .segmented { position: relative; isolation: isolate; }
+.tab { position: relative; transition: color .25s, transform .25s var(--ease-spring); }
+.tab:hover { transform: translateY(-1px); }
+.tabs.has-pill > .tab.active, .segmented.has-pill > button.on { background: transparent; box-shadow: none; }
+.slide-pill {
+  position: absolute; left: 0; top: 0; z-index: -1; border-radius: 9px; pointer-events: none;
+  background: var(--surface-3); box-shadow: 0 2px 10px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--border-strong);
+  transition: transform .45s var(--ease-spring), width .45s var(--ease-spring), height .3s var(--ease-out), opacity .2s;
+}
+.segmented > .slide-pill { background: var(--surface); }
+.slide-pill.instant { transition: none; }
+.slide-pill.gone { opacity: 0; }
+.pill-landed svg { animation: icon-wiggle .5s var(--ease-spring); }
+[data-theme='light'] .slide-pill { box-shadow: 0 2px 10px rgba(20, 30, 60, .1), inset 0 0 0 1px var(--border); }
+
+/* ---------- Calm modes switch the extra motion off ---------- */
+[data-motion='soft'] .exercise-card.awaiting::before, [data-motion='soft'] .bar > div::before { display: none; }
+[data-motion='soft'] .awaiting .option, [data-motion='soft'] .awaiting .token, [data-motion='soft'] .awaiting .text-input,
+[data-motion='soft'] .exercise-actions .btn-primary, [data-motion='soft'] .exercise-actions .btn-primary::after,
+[data-motion='soft'] .nav-link.active svg, [data-motion='soft'] .nav-link.active::before, [data-motion='soft'] .exercise-top .bar > div,
+[data-motion='soft'] .slime-thought circle, [data-motion='soft'] .slime .slime-cheek { animation: none; }
+[data-motion='soft'] .slime-thought circle { opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  .exercise-card.awaiting::before, .bar > div::before { display: none; }
+  .awaiting .option, .awaiting .token, .awaiting .text-input, .exercise-actions .btn-primary, .exercise-actions .btn-primary::after,
+  .nav-link.active svg, .nav-link.active::before, .exercise-top .bar > div, .sidebar .nav-link, .await-dots i, .btn svg { animation: none !important; }
+  .slime-thought circle { opacity: .8; }
+  .slide-pill { transition: none; }
+}

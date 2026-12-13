@@ -3,6 +3,7 @@ import { useSpeaking } from '../lib/speech';
 import { useProgress } from '../store/progress';
 import { eyeOffset, watchPointer } from '../lib/look';
 import { sfx } from '../lib/sfx';
+import { calm } from '../lib/motion';
 import { Volume2 } from 'lucide-react';
 import { bluLine, bluSay, bluSpeak, useBluTalking, type BluCue, type BluLine } from '../lib/bluVoice';
 
@@ -34,13 +35,50 @@ interface SlimeProps {
   reaction?: Reaction | null;
   /** Colour of the cap's tassel, e.g. the learner's level colour. */
   tassel?: string;
+  /** Blu leans in and nods while the learner types or picks an answer. */
+  listening?: boolean;
 }
 
-export function Slime({ mood = 'idle', size = 96, style, title, track, reaction, tassel = '#ffc94d' }: SlimeProps) {
+/** Small things Blu does by itself while waiting, so it always feels alive. */
+const IDLE_ACTS = ['glance', 'hop', 'wiggle', 'stretch', 'blink2', 'peek', 'bounce', 'glance', 'look-up'] as const;
+type IdleAct = (typeof IDLE_ACTS)[number];
+
+function useIdleAct(active: boolean): IdleAct | null {
+  const [act, setAct] = useState<IdleAct | null>(null);
+  useEffect(() => {
+    if (!active) {
+      setAct(null);
+      return;
+    }
+    let t = 0;
+    let alive = true;
+    const schedule = (wait: number) => {
+      t = window.setTimeout(() => {
+        if (!alive) return;
+        if (calm() || document.hidden) return schedule(4000);
+        setAct(IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)]);
+        t = window.setTimeout(() => {
+          if (!alive) return;
+          setAct(null);
+          schedule(2600 + Math.random() * 4200);
+        }, 1500);
+      }, wait);
+    };
+    schedule(1200 + Math.random() * 2600);
+    return () => {
+      alive = false;
+      window.clearTimeout(t);
+    };
+  }, [active]);
+  return act;
+}
+
+export function Slime({ mood = 'idle', size = 96, style, title, track, reaction, tassel = '#ffc94d', listening }: SlimeProps) {
   const happy = mood === 'happy';
   const mouthOpen = mood === 'talk' || happy;
   const uid = useId().replace(/:/g, '');
   const ref = useRef<SVGSVGElement>(null);
+  const act = useIdleAct((mood === 'idle' || mood === 'think') && !listening);
 
   useEffect(() => {
     if (!track) return;
@@ -59,7 +97,7 @@ export function Slime({ mood = 'idle', size = 96, style, title, track, reaction,
   return (
     <svg
       ref={ref}
-      className={`slime slime-${mood}${track ? ' slime-track' : ''}`}
+      className={`slime slime-${mood}${track ? ' slime-track' : ''}${listening ? ' slime-listening' : ''}${act ? ` act-${act}` : ''}`}
       width={size}
       height={size}
       viewBox="0 0 120 120"
@@ -86,6 +124,7 @@ export function Slime({ mood = 'idle', size = 96, style, title, track, reaction,
       <ellipse className="slime-shadow" cx="60" cy="106" rx="38" ry="5" fill="#000" opacity="0.28" />
 
       <g className={`slime-react${reaction ? ` r-${reaction.type}` : ''}`} key={reaction ? `${reaction.type}-${reaction.n}` : 'none'}>
+        <g className="slime-act">
         <g className="slime-body">
           {/* Round mound with a soft, wavy base */}
           <path
@@ -106,6 +145,7 @@ export function Slime({ mood = 'idle', size = 96, style, title, track, reaction,
 
           {/* Eyes: the outer group follows the pointer, the inner one blinks */}
           <g className="slime-look">
+            <g className="slime-glance">
             <g className="slime-eyes">
               {happy ? (
                 <>
@@ -122,6 +162,7 @@ export function Slime({ mood = 'idle', size = 96, style, title, track, reaction,
                   <circle cx="73" cy={mood === 'sad' ? 73 : 70} r="1.1" fill="#fff" opacity="0.8" />
                 </>
               )}
+            </g>
             </g>
           </g>
 
@@ -161,7 +202,17 @@ export function Slime({ mood = 'idle', size = 96, style, title, track, reaction,
             <circle cx="84" cy="47.5" r="2.4" fill={tassel} />
           </g>
         </g>
+        </g>
       </g>
+
+      {/* Thought bubbles while Blu waits for your answer */}
+      {mood === 'think' && (
+        <g className="slime-thought" fill="#d4ecff">
+          <circle cx="97" cy="33" r="2.4" />
+          <circle cx="104" cy="24" r="3.3" />
+          <circle cx="112" cy="13" r="4.4" />
+        </g>
+      )}
 
       {/* Sparkles when happy */}
       {happy && (

@@ -28,4 +28,4 @@ export function speechKey(text: string): string {
 }
 
 /** Sentences read aloud outside the course content. */
-export const EXTRA_SPOKEN = ['Hello! Welcome to English Metrics. Let’s learn English together.'];
+export const EXTRA_SPOKEN = ['Hello! Welcome to PolyMetrics. Let’s learn English together.'];

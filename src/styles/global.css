@@ -1707,3 +1707,15 @@ html.lang-leaving .lang-pick { animation: lang-out .38s var(--ease-out) forwards
   .formula, .fblock, .formula-plus { opacity: 1; transform: none; animation: none !important; }
   .fblock-word, .fblock-word::after { transition: none; }
 }
+
+/* ───────── PolyMetrics logo: two speech bubbles that pop in and float ───────── */
+.pm-logo { display: block; overflow: visible; filter: drop-shadow(0 6px 14px rgba(99, 102, 241, 0.35)); }
+.pm-bubble { transform-box: fill-box; transform-origin: 50% 80%; }
+.pm-back { animation: pm-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both, pm-float 4.2s ease-in-out 0.8s infinite; }
+.pm-front { animation: pm-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.18s both, pm-float 4.2s ease-in-out 2.9s infinite; }
+.brand:hover .pm-logo { animation: pm-wiggle 0.7s ease-in-out; }
+.brand-logo:has(.pm-logo) { width: 42px; height: 42px; }
+@keyframes pm-pop { from { opacity: 0; transform: scale(0.4) translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes pm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes pm-wiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-7deg) scale(1.05); } 65% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .pm-bubble, .pm-logo { animation: none !important; } }

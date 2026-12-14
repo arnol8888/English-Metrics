@@ -1,4 +1,4 @@
-// Content model for English Metrics.
+// Content model for PolyMetrics.
 // Every unit (topic) has a lesson, optional vocabulary, practice exercises and an exam.
 
 export type LevelId = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';

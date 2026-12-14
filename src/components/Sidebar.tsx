@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { BarChart3, BookOpen, Captions, Check, ChevronDown, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sparkles, Sun } from 'lucide-react';
 import { ALL_UNITS } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
-import { Slime } from './Slime';
+import Logo from './Logo';
 import { CountUp, ProgressBar } from './ui';
 import Flag from './Flag';
 import { LANGUAGES, languageInfo } from '../lib/languages';
@@ -150,9 +150,9 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-logo"><Slime size={44} track /></div>
+        <div className="brand-logo"><Logo size={42} /></div>
         <div>
-          <div className="brand-name">English Metrics</div>
+          <div className="brand-name">PolyMetrics</div>
           <div className="brand-sub">{languageInfo(lang).teacher}</div>
         </div>
       </div>

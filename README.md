@@ -1,6 +1,8 @@
-# English Metrics
+# PolyMetrics
 
-Tu maestro de inglés para Windows: lecciones, ejercicios, vocabulario, gramática y exámenes de A1 a C2, en una app de escritorio en modo oscuro que funciona sin internet.
+<img src="build/logo.svg" width="96" alt="Logo de PolyMetrics">
+
+Tu maestro de idiomas para Windows (antes English Metrics). En inglés: lecciones, ejercicios, vocabulario, gramática y exámenes de A1 a C2, en una app de escritorio en modo oscuro que funciona sin internet.
 
 ## Qué incluye
 
@@ -37,9 +39,9 @@ npm run typecheck  # revisa los tipos
 npm run dist
 ```
 
-Genera en la carpeta `release/` un instalador (`English Metrics Setup x.y.z.exe`) y una versión portátil (`EnglishMetrics-Portable-x.y.z.exe`).
+Genera en la carpeta `release/` un instalador (`PolyMetrics Setup x.y.z.exe`) y una versión portátil (`PolyMetrics-Portable-x.y.z.exe`).
 
-GitHub Actions también construye el instalador en cada pull request y en cada cambio en `main`. Se descarga desde la pestaña **Actions** → la ejecución más reciente → **Artifacts** → `EnglishMetrics-Windows`.
+GitHub Actions también construye el instalador en cada pull request y en cada cambio en `main`. Se descarga desde la pestaña **Actions** → la ejecución más reciente → **Artifacts** → `PolyMetrics-Windows`.
 
 ## Voz incluida
 

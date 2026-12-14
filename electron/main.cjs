@@ -1,4 +1,4 @@
-// Electron main process for English Metrics
+// Electron main process for PolyMetrics
 const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
 const path = require('path');
 const { WinTts } = require('./tts-win.cjs');
@@ -22,6 +22,10 @@ ipcMain.handle('tts:speak', async (_e, text, voiceId, rate) => {
 
 const isDev = !!process.env.VITE_DEV_SERVER_URL;
 
+// The app was called English Metrics before. Keep using that data folder, so the
+// student's progress, settings and subtitles survive the rename to PolyMetrics.
+app.setPath('userData', path.join(app.getPath('appData'), 'English Metrics'));
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1320,
@@ -29,7 +33,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 640,
     backgroundColor: '#0b0e14',
-    title: 'English Metrics',
+    title: 'PolyMetrics',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
     show: false,

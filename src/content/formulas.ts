@@ -768,6 +768,35 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
       rows: ['Afirmativa: Nous [suj] | devons [modal:devoir] | travailler. [inf]'],
     },
   ],
+  // ───────────── Francés A2 ─────────────
+  'fr-a2-passe-compose-avoir': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: J' [suj] | ai [aux:avoir] | mangé [part] | au restaurant. [comp]"],
+    },
+    {
+      section: 'Negación y preguntas',
+      rows: ["Negativa: Je [suj] | n' [neg:ne] | ai [aux:avoir] | pas [neg:pas] | vu [part] | le film. [obj]"],
+    },
+  ],
+  'fr-a2-passe-compose-etre': [
+    {
+      section: 'La concordancia',
+      rows: ['Afirmativa: Elle [suj] | est [aux:être] | allée [part:participio + e] | au cinéma. [comp]'],
+    },
+  ],
+  'fr-a2-futur-simple': [
+    {
+      section: 'Cómo se forma',
+      rows: ['Afirmativa: Nous [suj] | parlerons [verbo:infinitivo + -ons] | demain. [time]'],
+    },
+  ],
+  'fr-a2-comparaison': [
+    {
+      section: 'El comparativo',
+      rows: ['Comparativo: Paul [suj] | est [verbo:être] | plus [adv:plus / moins / aussi] | grand [adj] | que moi. [comp]'],
+    },
+  ],
 };
 
 

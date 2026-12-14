@@ -797,6 +797,19 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
       rows: ['Comparativo: Paul [suj] | est [verbo:être] | plus [adv:plus / moins / aussi] | grand [adj] | que moi. [comp]'],
     },
   ],
+  'fr-a1-heure': [
+    {
+      section: 'Preguntar la hora',
+      rows: ['Afirmativa: Il [suj] | est [verbo:être] | trois [extra:número] | heures. [comp:heure / heures]'],
+    },
+    {
+      section: 'Leer el reloj',
+      rows: [
+        'Afirmativa: Il est [verbo:il est] | sept heures [time:hora] | et demie. [extra:et quart / et demie]',
+        'Afirmativa: Il est [verbo:il est] | huit heures [time:hora siguiente] | moins le quart. [neg:moins + minutos]',
+      ],
+    },
+  ],
   // ───────────── French B1–C2 ─────────────
   'fr-b1-conditionnel': [
     {

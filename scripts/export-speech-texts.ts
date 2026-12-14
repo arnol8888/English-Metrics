@@ -25,7 +25,11 @@ function courseTexts(units: Unit[], extra: string[]): Set<string> {
   const texts = new Set<string>(extra);
   for (const u of units) {
     for (const v of u.vocab ?? []) texts.add(v.en);
-    for (const s of u.lesson) for (const e of s.examples ?? []) texts.add(e.en);
+    for (const s of u.lesson) {
+      for (const e of s.examples ?? []) texts.add(e.en);
+      for (const a of s.alphabet ?? []) texts.add(a.say);
+      for (const w of s.spell ?? []) texts.add(w.say);
+    }
     for (const e of [...u.practice, ...u.exam]) if (e.type === 'listen') texts.add(e.text);
   }
   return texts;

@@ -5,8 +5,8 @@ export const part1: Unit[] = [
   {
     id: 'a1-hello',
     level: 'A1',
-    title: 'Hello! Greetings and the alphabet',
-    titleEs: 'Saludos, presentaciones y el abecedario',
+    title: 'Hello! Greetings and introductions',
+    titleEs: 'Saludos y presentaciones',
     category: 'skills',
     summary: 'Saludar, despedirse, presentarse y deletrear',
     goal: 'Saludar, decir tu nombre, preguntar cómo está alguien y deletrear palabras.',
@@ -38,8 +38,8 @@ export const part1: Unit[] = [
         ],
       },
       {
-        title: 'El abecedario',
-        body: 'Las letras en inglés se pronuncian distinto que en español. Practica las más difíciles: **A** /ei/, **E** /i:/, **I** /ai/, **G** /dʒi:/, **J** /dʒei/, **H** /eitʃ/, **R** /a:r/, **W** /ˈdʌbəlju:/, **Y** /wai/, **Z** /zi:/ (EE. UU.) o /zed/ (Reino Unido).',
+        title: 'Repaso: deletrea tu nombre',
+        body: 'Al presentarte es muy común que te pidan deletrear tu nombre. Si aún dudas con alguna letra, repasa el tema **El abecedario**. Las que más se confunden: **A** «éi», **E** «i», **I** «ái», **G** «yi», **J** «yéi».',
         points: [
           'Para pedir que deletreen: *How do you spell that?*',
           'Para letras dobles se dice *double*: *Anna* = A, double N, A.',

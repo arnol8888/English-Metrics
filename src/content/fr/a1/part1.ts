@@ -111,22 +111,13 @@ export const part1: Unit[] = [
   {
     id: 'fr-a1-sons',
     level: 'A1',
-    title: "L'alphabet et les sons du français",
-    titleEs: 'El abecedario y los sonidos del francés',
+    title: 'Les sons du français',
+    titleEs: 'Los sonidos del francés: acentos, nasales y enlace',
     category: 'skills',
-    summary: 'Letras, acentos, vocales nasales, letras mudas y el enlace',
-    goal: 'Deletrear, reconocer los acentos y pronunciar los sonidos que no existen en español.',
-    keywords: ['pronunciación', 'pronunciar', 'acentos', 'abecedario', 'alfabeto', 'liaison', 'enlace'],
+    summary: 'Acentos, vocales nasales, letras mudas y el enlace',
+    goal: 'Reconocer los acentos y pronunciar los sonidos que no existen en español.',
+    keywords: ['pronunciación', 'pronunciar', 'acentos', 'sonidos', 'nasales', 'liaison', 'enlace'],
     lesson: [
-      {
-        title: "L'alphabet",
-        body: 'Las letras se llaman casi como en español, pero cambian algunas: **e** suena como una "e" muy cerrada, casi "ö"; **g** se dice "zhe"; **j** se dice "zhi"; **r** se pronuncia en la garganta; **u** se dice con los labios de "u" pero diciendo "i".',
-        points: [
-          'Para pedir que deletreen: *Comment ça s\'écrit?* (¿Cómo se escribe?)',
-          'Para letras dobles se dice *deux*: *Anne* = A, deux N, E.',
-          'La **@** se dice *arobase* y el punto **.** se dice *point*.',
-        ],
-      },
       {
         title: 'Los acentos',
         body: 'En francés los acentos **no marcan la sílaba fuerte**: cambian el sonido de la vocal o distinguen palabras.',

@@ -5,9 +5,13 @@ import { SpeakButton } from './ui';
 import Tip from './Tip';
 import Formulas from './Formula';
 import { formulasFor } from '../content/formulas';
+import AlphabetBoard, { SpellDemo } from './AlphabetBoard';
+import type { AlphabetLetter } from '../content/types';
 
 export default function LessonView({ unit }: { unit: Unit }) {
   const showEs = useProgress((s) => s.settings.showTranslations);
+  const letterNames = new Map<string, AlphabetLetter>();
+  for (const s of unit.lesson) for (const l of s.alphabet ?? []) letterNames.set(l.letter, l);
   return (
     <div className="stack fade-in" style={{ gap: 16 }}>
       {unit.lesson.map((s, i) => {
@@ -23,6 +27,7 @@ export default function LessonView({ unit }: { unit: Unit }) {
               ))}
             </ul>
           )}
+          {s.alphabet && <AlphabetBoard letters={s.alphabet} />}
           {formulas.length > 0 && <Formulas items={formulas} />}
           {s.table && (
             <table className="table">
@@ -44,6 +49,7 @@ export default function LessonView({ unit }: { unit: Unit }) {
               </tbody>
             </table>
           )}
+          {s.spell && <SpellDemo items={s.spell} names={letterNames} />}
           {s.examples && (
             <div className="examples">
               {s.examples.map((e, j) => (

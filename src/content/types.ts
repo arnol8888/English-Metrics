@@ -20,6 +20,39 @@ export interface LessonSection {
   table?: { head: string[]; rows: string[][] };
   /** Highlighted tip / common mistake box. */
   tip?: string;
+  /** Letters shown as an animated board of tiles that turn over to show a word. */
+  alphabet?: AlphabetLetter[];
+  /** Words spelled out aloud, letter by letter, as an animated demo. */
+  spell?: SpellItem[];
+}
+
+/** One letter of the alphabet, as the learner hears it. */
+export interface AlphabetLetter {
+  /** The capital letter, e.g. "B". */
+  letter: string;
+  /** Its name respelled for Spanish speakers, e.g. "bi". */
+  name: string;
+  /** Its name in IPA, without slashes. */
+  ipa: string;
+  /** A first word that starts with (or holds) the letter. */
+  word: string;
+  /** What the word means in Spanish. */
+  wordEs: string;
+  /** What the tile says aloud, e.g. "The letter B. Bus." */
+  say: string;
+  /** Why this letter catches Spanish speakers out, when it does. */
+  tricky?: string;
+}
+
+/** A word spelled out aloud: "Kevin" → K, E, V, I, N. */
+export interface SpellItem {
+  word: string;
+  /** Each letter as it is said; a doubled letter is one part, e.g. "double L". */
+  parts: string[];
+  /** What is said aloud for the whole demo, e.g. "Kevin. K, E, V, I, N." */
+  say: string;
+  /** Where the word comes from, in Spanish (a name, an email…). */
+  es?: string;
 }
 
 export interface VocabItem {

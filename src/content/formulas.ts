@@ -797,6 +797,71 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
       rows: ['Comparativo: Paul [suj] | est [verbo:être] | plus [adv:plus / moins / aussi] | grand [adj] | que moi. [comp]'],
     },
   ],
+  // ───────────── French B1–C2 ─────────────
+  'fr-b1-conditionnel': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Je [suj] | voudrais [verbo:raíz del futuro + -ais] | un café. [obj]"],
+    },
+  ],
+  'fr-b1-si': [
+    {
+      section: 'Dos tipos de condición',
+      rows: [
+        "Condición: Si [conj] | tu [suj] | finis [verbo:presente] | tôt, [time] | on ira [modal:futuro] | au cinéma. [comp]",
+        "Condición: Si [conj] | j' [suj] | avais [verbo:imperfecto] | de l'argent, [obj] | je voyagerais. [modal:condicional]",
+      ],
+    },
+  ],
+  'fr-b1-subjonctif': [
+    {
+      section: 'Cuándo se usa',
+      rows: ["Afirmativa: Il faut [verbo:expresión] | que [conj] | tu [suj] | viennes [verbo:subjuntivo] | demain. [time]"],
+    },
+  ],
+  'fr-b1-plus-que-parfait': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: J' [suj] | avais [aux:avoir / être en imperfecto] | déjà [adv] | mangé. [part]"],
+    },
+  ],
+  'fr-b1-passif': [
+    {
+      section: 'Cómo se forma',
+      rows: ['Pasiva: La lettre [suj] | a été [be:être conjugado] | écrite [part:participio + concordancia] | par Paul. [comp:par + agente]'],
+    },
+  ],
+  'fr-b2-futur-anterieur': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Quand [conj] | tu [suj] | auras [aux:avoir / être en futuro] | fini, [part] | on partira. [comp]"],
+    },
+  ],
+  'fr-b2-faire-causatif': [
+    {
+      section: 'Faire + infinitivo',
+      rows: ['Afirmativa: Je [suj] | fais [verbo:faire] | réparer [inf] | ma voiture. [obj]'],
+    },
+    {
+      section: 'Se faire + infinitivo',
+      rows: ['Afirmativa: Je [suj] | me suis fait [verbo:se faire] | couper [inf] | les cheveux. [obj]'],
+    },
+  ],
+  'fr-c1-subjonctif-passe': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Je suis content [verbo:sentimiento] | que [conj] | tu [suj] | sois [aux:subjuntivo de être / avoir] | venu. [part]"],
+    },
+  ],
+  'fr-c1-mise-en-relief': [
+    {
+      section: "C'est… qui",
+      rows: [
+        "Afirmativa: C'est [verbo:c'est] | Marie [suj] | qui [rel] | a gagné. [comp]",
+        "Afirmativa: Ce qui [rel] | me plaît, [verbo] | c'est [extra] | la musique. [comp]",
+      ],
+    },
+  ],
 };
 
 

@@ -1,7 +1,7 @@
 import { useProgress } from '../store/progress';
 
 /**
- * Sound effects for English Metrics, synthesised live with the Web Audio API.
+ * Sound effects for PolyMetrics, synthesised live with the Web Audio API.
  *
  * Nothing is downloaded or bundled: every sound is built here from oscillators,
  * so the sounds are our own, free to ship and work offline. To make them feel

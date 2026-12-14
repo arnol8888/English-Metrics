@@ -21,10 +21,10 @@ export default function SettingsPage() {
 
   const exportData = () => {
     const { units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st } = useProgress.getState();
-    const blob = new Blob([JSON.stringify({ app: 'english-metrics', version: 1, units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'polymetrics', version: 1, units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `english-metrics-progreso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `polymetrics-progreso-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -195,7 +195,7 @@ export default function SettingsPage() {
           <label>Voz en inglés</label>
           <div className="row" style={{ gap: 8 }}>
             <select className="select" style={{ flex: 1 }} value={settings.voiceURI && settings.voiceURI !== BUILTIN_VOICE ? settings.voiceURI : ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })}>
-              <option value="">Voz natural de English Metrics (recomendada)</option>
+              <option value="">Voz natural de PolyMetrics (recomendada)</option>
               {voices.map((v) => (
                 <option key={v.key} value={v.key}>Windows: {v.name} ({v.lang})</option>
               ))}

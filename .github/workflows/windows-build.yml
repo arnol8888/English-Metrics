@@ -93,7 +93,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: EnglishMetrics-Windows
+          name: PolyMetrics-Windows
           path: |
             release/*.exe
           if-no-files-found: error

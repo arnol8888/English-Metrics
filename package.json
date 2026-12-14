@@ -1,9 +1,9 @@
 {
-  "name": "english-metrics",
-  "productName": "English Metrics",
+  "name": "polymetrics",
+  "productName": "PolyMetrics",
   "version": "1.0.0",
   "description": "Tu maestro de inglés: lecciones, ejercicios, vocabulario, gramática y exámenes de A1 a C2.",
-  "author": "English Metrics",
+  "author": "PolyMetrics",
   "license": "MIT",
   "private": true,
   "main": "electron/main.cjs",
@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "com.englishmetrics.app",
-    "productName": "English Metrics",
+    "productName": "PolyMetrics",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -55,10 +55,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "English Metrics"
+      "shortcutName": "PolyMetrics"
     },
     "portable": {
-      "artifactName": "EnglishMetrics-Portable-${version}.exe"
+      "artifactName": "PolyMetrics-Portable-${version}.exe"
     },
     "extraResources": [
       {

@@ -8,7 +8,7 @@ import { Volume2 } from 'lucide-react';
 import { bluLine, bluSay, bluSpeak, useBluTalking, type BluCue, type BluLine } from '../lib/bluVoice';
 
 /**
- * Blu, the English Metrics teacher: an original round blue slime with big eyes,
+ * Blu, the PolyMetrics teacher: an original round blue slime with big eyes,
  * rosy cheeks, round glasses and a graduation cap. Drawn in SVG and animated in CSS,
  * so it ships with the app and works offline.
  */

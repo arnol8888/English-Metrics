@@ -48,8 +48,16 @@ describe('partial credit', () => {
 });
 
 describe('partial credit with contractions', () => {
-  it('treats a missing apostrophe as a slip', () => {
-    expect(gradeTyped('were very happy today', ["We're very happy today."], { mode: 'dictation' })).toBe(0.5);
+  it('ignores capitals, punctuation and apostrophes in a dictation', () => {
+    expect(gradeTyped('its quarter past two', ["It's quarter past two."], { mode: 'dictation' })).toBe(1);
+    expect(gradeTyped('were very happy today', ["We're very happy today."], { mode: 'dictation' })).toBe(1);
+    expect(gradeTyped('IM FINE THANKS', ["I'm fine, thanks!"], { mode: 'dictation' })).toBe(1);
+    // A real misspelling is still half a point
+    expect(gradeTyped('its quater past two', ["It's quarter past two."], { mode: 'dictation' })).toBe(0.5);
+  });
+
+  it('treats a missing apostrophe in a gap as a slip', () => {
+    expect(gradeTyped('dont', ["don't"], { mode: 'gap' })).toBe(0.5);
     expect(gradeTyped("we're vrey happy today", ["We're very happy today."], { mode: 'dictation' })).toBe(0.5);
     expect(gradeTyped('we are very happy today', ["We're very happy today."], { mode: 'dictation' })).toBe(1);
   });

@@ -22,7 +22,9 @@
   --radius: 14px;
   --radius-sm: 10px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --font: 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+  /* Nunito: rounded and friendly, easy to read in long lessons. Fredoka: playful titles. */
+  --font: 'Nunito Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka Variable', 'Nunito Variable', 'Segoe UI', sans-serif;
   --accent-text: #b9a8ff;
   --accent-strong: #d6ccff;
   --warning-text: #ffd699;
@@ -131,7 +133,7 @@ code {
   display: grid; place-items: center; font-weight: 800; color: white; letter-spacing: -0.5px;
   box-shadow: 0 6px 18px rgba(124, 92, 255, 0.35);
 }
-.brand-name { font-weight: 700; font-size: 16px; line-height: 1.1; }
+.brand-name { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.1; letter-spacing: 0.1px; }
 .brand-sub { font-size: 11.5px; color: var(--muted); }
 
 .nav-link {
@@ -165,9 +167,10 @@ code {
 .search-results a:hover { background: var(--surface-3); }
 
 /* ---------- Typography ---------- */
-h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.5px; }
-h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -0.2px; }
-h3 { font-size: 16px; margin: 0 0 8px; }
+h1 { font-size: 29px; margin: 0 0 6px; letter-spacing: -0.2px; }
+h2 { font-size: 21px; margin: 0 0 12px; letter-spacing: 0; }
+h3 { font-size: 16.5px; margin: 0 0 8px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; }
 .subtitle { color: var(--text-2); margin: 0 0 24px; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
@@ -1464,3 +1467,75 @@ html.lang-leaving .lang-pick { animation: lang-out .38s var(--ease-out) forwards
 @media (prefers-reduced-motion: reduce) {
   .rail-flow, .rail-thumb::after, .scroll-rail.at-start .rail-thumb { animation: none; }
 }
+
+/* ---------- Living tips: the light bulb switches on, glows and a ray of light sweeps by ---------- */
+.tip-live {
+  position: relative; overflow: hidden; align-items: flex-start; gap: 12px; padding: 13px 16px 13px 13px;
+  background: linear-gradient(120deg, rgba(255, 184, 77, 0.16), rgba(255, 184, 77, 0.07) 55%, rgba(255, 140, 60, 0.11));
+  border-color: rgba(255, 184, 77, 0.32);
+  animation: tip-in .7s var(--ease-out) both;
+  transition: border-color .3s, box-shadow .3s, transform .3s var(--ease-out);
+}
+.tip-live:hover { border-color: rgba(255, 184, 77, 0.55); box-shadow: 0 8px 26px rgba(255, 170, 60, 0.14); transform: translateY(-1px); }
+/* the sweep of light */
+.tip-live::after {
+  content: ''; position: absolute; inset: -40% auto -40% -30%; width: 28%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 226, 160, 0.16) 45%, rgba(255, 240, 200, 0.26) 50%, rgba(255, 226, 160, 0.16) 55%, transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: tip-sweep 6.5s ease-in-out 1.1s infinite;
+}
+.tip-live .tip-text { position: relative; z-index: 1; line-height: 1.55; padding-top: 3px; }
+.tip-bulb {
+  position: relative; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--warning);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 226, 150, 0.6), rgba(255, 184, 77, 0.22) 62%, rgba(255, 160, 60, 0.12));
+  border: 1px solid rgba(255, 200, 100, 0.55);
+  box-shadow: 0 0 14px rgba(255, 190, 80, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: bulb-on 1.1s steps(1, end) .25s both, bulb-sway 3.6s ease-in-out 1.4s infinite;
+  transform-origin: 50% 0;
+}
+.tip-bulb svg { position: relative; z-index: 2; color: #ffc94d; fill: rgba(255, 220, 120, 0.55); filter: drop-shadow(0 0 5px rgba(255, 205, 95, 0.9)); }
+[data-theme='light'] .tip-bulb svg { color: #d98a00; fill: rgba(255, 200, 80, 0.6); }
+.tip-halo {
+  position: absolute; inset: -6px; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, rgba(255, 205, 95, 0.6), rgba(255, 184, 77, 0) 70%);
+  animation: bulb-glow 2.8s ease-in-out 1.3s infinite;
+}
+.tip-ray {
+  position: absolute; z-index: 1; width: 2px; height: 6px; border-radius: 2px; background: var(--warning);
+  left: 50%; top: 50%; opacity: 0;
+  animation: bulb-ray 2.8s ease-out 1.3s infinite;
+}
+.tip-ray.r1 { --a: -48deg; }
+.tip-ray.r2 { --a: 0deg; animation-delay: 1.45s; }
+.tip-ray.r3 { --a: 48deg; animation-delay: 1.6s; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes tip-sweep { 0% { transform: translateX(-120%) skewX(-18deg); } 38%, 100% { transform: translateX(520%) skewX(-18deg); } }
+/* a quick flicker, like a real bulb switching on */
+@keyframes bulb-on {
+  0% { opacity: .35; filter: saturate(.2) brightness(.7); }
+  18% { opacity: 1; filter: none; }
+  30% { opacity: .45; filter: saturate(.3) brightness(.75); }
+  44%, 100% { opacity: 1; filter: none; }
+}
+@keyframes bulb-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+@keyframes bulb-glow { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes bulb-ray {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-13px) scaleY(.4); }
+  25% { opacity: .9; }
+  60%, 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-21px) scaleY(1); }
+}
+[data-theme='light'] .tip-live { background: linear-gradient(120deg, rgba(255, 184, 77, 0.2), rgba(255, 184, 77, 0.08) 55%, rgba(255, 140, 60, 0.14)); }
+[data-theme='light'] .tip-live::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0.35) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .tip-live, .tip-live::after, .tip-bulb, .tip-halo, .tip-ray { animation: none !important; }
+  .tip-ray { display: none; }
+}
+
+/* Playful display font for titles and the big questions; body text stays in Nunito */
+.teacher-hello, .exercise-q, .home-unit, .coach-name, .page-head h1, .btn-lg {
+  font-family: var(--font-display);
+}
+.teacher-hello { font-weight: 600; letter-spacing: 0; }
+.exercise-q { font-weight: 500; }
+.home-unit { font-weight: 600; }

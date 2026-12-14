@@ -104,8 +104,13 @@ function wordCredit(g: string[], e: string[], opts: GradeOptions): Credit {
   return wrongWords ? 0.5 : 1;
 }
 
+const noApostrophes = (s: string) => normalize(s).replace(/'/g, '');
+
 function creditFor(given: string, expected: string, opts: GradeOptions): Credit {
   if (sameAnswer(given, expected)) return 1;
+  // In a dictation, capitals, punctuation and apostrophes don't count: "its quarter past two"
+  // is a full point for "It's quarter past two." (In a gap they can be the point, as its / it's.)
+  if (opts.mode === 'dictation' && noApostrophes(given) && noApostrophes(given) === noApostrophes(expected)) return 1;
   const a = wordCredit(plainWords(given), plainWords(expected), opts);
   const b = wordCredit(expandedWords(given), expandedWords(expected), opts);
   return Math.max(a, b) ? 0.5 : 0;

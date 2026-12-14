@@ -3,12 +3,16 @@ import { rich } from '../lib/format';
 import { useProgress } from '../store/progress';
 import { SpeakButton } from './ui';
 import Tip from './Tip';
+import Formulas from './Formula';
+import { formulasFor } from '../content/formulas';
 
 export default function LessonView({ unit }: { unit: Unit }) {
   const showEs = useProgress((s) => s.settings.showTranslations);
   return (
     <div className="stack fade-in" style={{ gap: 16 }}>
-      {unit.lesson.map((s, i) => (
+      {unit.lesson.map((s, i) => {
+        const formulas = formulasFor(unit.id, s.title);
+        return (
         <section key={i} className="card lesson-section">
           <h3>{s.title}</h3>
           {s.body && <p>{rich(s.body)}</p>}
@@ -19,6 +23,7 @@ export default function LessonView({ unit }: { unit: Unit }) {
               ))}
             </ul>
           )}
+          {formulas.length > 0 && <Formulas items={formulas} />}
           {s.table && (
             <table className="table">
               <thead>
@@ -56,7 +61,8 @@ export default function LessonView({ unit }: { unit: Unit }) {
             <Tip>{rich(s.tip)}</Tip>
           )}
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

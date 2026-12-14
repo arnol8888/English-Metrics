@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ALL_UNITS } from '../src/content';
+import { allFormulaSentences } from '../src/content/formulas';
 import { EXTRA_SPOKEN, speechKey, spokenText } from '../src/lib/speechKey';
 import { BLU_ALL, bluKey } from '../src/lib/bluLines';
 
@@ -20,6 +21,7 @@ for (const u of ALL_UNITS) {
   for (const s of u.lesson) for (const e of s.examples ?? []) texts.add(e.en);
   for (const e of [...u.practice, ...u.exam]) if (e.type === 'listen') texts.add(e.text);
 }
+for (const f of allFormulaSentences()) texts.add(f);
 
 type Item = { key: string; text: string; voice?: string; speed?: number; pitch?: number };
 const items = new Map<string, Item>();

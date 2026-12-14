@@ -13,6 +13,16 @@ export interface FormulaGroup {
 
 export const FORMULAS: Record<string, FormulaGroup[]> = {
   // ───────────── A1 ─────────────
+  'a1-alphabet': [
+    {
+      section: 'Deletrear',
+      rows: [
+        'Interrogativa: How [wh] | do [aux] | you [suj] | spell [verbo] | your name? [obj]',
+        "Respuesta: It's [suj:It is] | K, E, V, I, N. [comp:letra por letra]",
+        'Letra doble: B, E, [comp] | double L. [extra:double + letra]',
+      ],
+    },
+  ],
   'a1-to-be': [
     {
       section: 'To be = ser y estar',
@@ -721,6 +731,15 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
     },
   ],
   // ───────────── Francés A1 ─────────────
+  'fr-a1-alphabet': [
+    {
+      section: 'Deletrear',
+      rows: [
+        "Interrogativa: Comment [wh] | ça [suj] | s'écrit? [verbo]",
+        'Letra doble: A, [comp] | deux N, [extra:deux + letra] | E. [comp]',
+      ],
+    },
+  ],
   'fr-a1-etre-avoir': [
     {
       section: 'Être',

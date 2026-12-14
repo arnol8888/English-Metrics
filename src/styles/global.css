@@ -1760,3 +1760,171 @@ html.lang-leaving .lang-pick { animation: lang-out .38s var(--ease-out) forwards
 [data-motion='soft'] .accent-key {
   animation: none;
 }
+
+/* ───────────── Alphabet board: tiles that cascade in, shimmer and turn over ───────────── */
+.abc {
+  margin: 14px 0 6px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    radial-gradient(120% 80% at 100% 100%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 60%);
+  position: relative;
+  overflow: hidden;
+}
+.abc-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.abc-title {
+  display: flex; align-items: center; gap: 6px; margin-right: auto;
+  font-family: var(--font-display); font-weight: 600; font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.abc-title svg { color: var(--accent); animation: abc-twinkle 2.6s ease-in-out infinite; }
+@keyframes abc-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: .8; } 50% { transform: scale(1.25) rotate(18deg); opacity: 1; } }
+.abc-tabs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.abc-tabs button {
+  border: 0; background: transparent; color: var(--text-2); cursor: pointer;
+  padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+  transition: background .3s ease, color .3s ease, box-shadow .3s ease;
+}
+.abc-tabs button.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.abc-play { display: inline-flex; align-items: center; gap: 6px; }
+.abc-play.is-on { background: var(--accent); color: #fff; border-color: transparent; animation: btn-breathe 1.8s ease-in-out infinite; }
+.abc-progress { height: 3px; border-radius: 3px; background: var(--surface-3); overflow: hidden; margin-bottom: 12px; opacity: 0; transition: opacity .3s ease; }
+.abc-playing .abc-progress { opacity: 1; }
+.abc-progress > div {
+  height: 100%; border-radius: 3px; transition: width .45s cubic-bezier(.3, .9, .3, 1);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+.abc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; perspective: 900px; }
+.abc-tile {
+  position: relative; height: 98px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; border-radius: 14px;
+  opacity: 0; transform: translateY(22px) rotateX(-55deg) scale(.86);
+}
+.abc-on .abc-tile { animation: abc-in .7s cubic-bezier(.2, .9, .3, 1.25) forwards; animation-delay: calc(var(--i) * 34ms); }
+@keyframes abc-in {
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.abc-inner {
+  position: absolute; inset: 0; display: block; transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.3, 1.3, .4, 1);
+}
+.abc-tile:hover .abc-inner { transform: translateY(-5px) rotateX(8deg); }
+.abc-tile.turned .abc-inner { transform: rotateY(180deg); }
+.abc-tile.turned:hover .abc-inner { transform: translateY(-5px) rotateY(180deg); }
+.abc-face {
+  position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: linear-gradient(165deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.abc-tile:hover .abc-face { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 30%, transparent); }
+/* A soft light that keeps running across the board, letter by letter */
+.abc-front::after {
+  content: ''; position: absolute; inset: -40% -60%; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .13) 50%, transparent 60%);
+  transform: translateX(-70%);
+}
+.abc-on .abc-front::after { animation: abc-shine 7s ease-in-out infinite; animation-delay: calc(1.2s + var(--i) * 90ms); }
+.abc-playing .abc-front::after { animation: none; }
+@keyframes abc-shine { 0%, 72% { transform: translateX(-70%); } 86%, 100% { transform: translateX(70%); } }
+.abc-letter { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; display: flex; align-items: baseline; gap: 3px; }
+.abc-letter small { font-size: 18px; font-weight: 500; color: var(--muted); }
+.abc-name {
+  font-size: 13px; font-weight: 700; color: var(--accent-text);
+  padding: 1px 8px; border-radius: 999px; background: var(--accent-soft);
+}
+.abc-tricky-mark, .abc-ojo {
+  position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 800; letter-spacing: .02em;
+  padding: 1px 6px; border-radius: 999px; color: #241400; background: var(--warning);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 60%, transparent);
+  animation: abc-ojo 2.4s ease-out infinite; animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes abc-ojo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.abc-tile.tricky .abc-front { border-color: color-mix(in srgb, var(--warning) 35%, var(--border)); }
+.abc-back {
+  transform: rotateY(180deg); padding: 6px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, var(--surface)), color-mix(in srgb, var(--accent-2) 22%, var(--surface)));
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+.abc-word { font-family: var(--font-display); font-weight: 600; font-size: 17px; text-align: center; line-height: 1.1; }
+.abc-word mark { background: none; color: var(--accent-2); text-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 70%, transparent); }
+.abc-word-es { font-size: 11px; color: var(--text-2); text-align: center; }
+.abc-sound { color: var(--accent-text); opacity: .8; }
+.abc-tile.turned .abc-sound { animation: abc-sound .9s ease-in-out 2; }
+@keyframes abc-sound { 50% { transform: scale(1.35); opacity: 1; } }
+/* The letter being said in "Escuchar todas" */
+.abc-tile.active { z-index: 2; }
+.abc-tile.active .abc-inner { transform: translateY(-8px) scale(1.12) rotateY(180deg); }
+.abc-tile.active .abc-face { box-shadow: 0 0 0 2px var(--accent-2), 0 16px 36px color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.abc-tile.played .abc-front { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.abc-tile.played .abc-letter { color: color-mix(in srgb, var(--success) 70%, var(--text)); }
+.abc-ripple {
+  position: absolute; inset: -4px; border-radius: 18px; pointer-events: none;
+  border: 2px solid var(--accent-2); animation: abc-ripple 1.1s ease-out infinite;
+}
+@keyframes abc-ripple { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+.abc-foot { margin-top: 12px; min-height: 34px; }
+.abc-hint { font-size: 13px; color: var(--muted); animation: abc-hint 3s ease-in-out infinite; }
+@keyframes abc-hint { 50% { color: var(--text-2); } }
+.abc-note {
+  display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.4;
+  padding: 8px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  animation: abc-note .5s cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes abc-note { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.abc-note-letter {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 18px; color: #241400; background: var(--warning);
+}
+[data-theme='light'] .abc-face { box-shadow: 0 4px 14px rgba(20, 30, 60, .08); }
+[data-theme='light'] .abc-front::after { background: linear-gradient(105deg, transparent 40%, rgba(124, 92, 255, .12) 50%, transparent 60%); }
+
+/* ───────────── Spelling aloud: letters drop in and light up with the voice ───────────── */
+.spell { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+.spell-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
+  opacity: 0; transform: translateX(-12px);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.spell-on .spell-row { animation: formula-row-in .55s cubic-bezier(.2, .9, .3, 1.2) forwards; animation-delay: calc(var(--row) * .15s); }
+.spell-row.live { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border)); box-shadow: 0 8px 26px color-mix(in srgb, var(--accent-2) 22%, transparent); }
+.spell-row.live .spell-play { color: #fff; background: var(--accent); border-color: transparent; animation: btn-breathe 1.4s ease-in-out infinite; }
+.spell-word { display: flex; flex-direction: column; min-width: 110px; }
+.spell-word strong { font-family: var(--font-display); font-size: 19px; }
+.spell-word span { font-size: 12px; color: var(--muted); }
+.spell-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.spell-chip {
+  display: flex; flex-direction: column; align-items: center; min-width: 40px; padding: 5px 8px 4px;
+  border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+  opacity: 0; transform: translateY(-14px) scale(.8);
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.spell-on .spell-chip { animation: spell-drop .5s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: calc(var(--row) * .15s + .3s + var(--i) * 70ms); }
+@keyframes spell-drop { to { opacity: 1; transform: none; } }
+.spell-chip b { font-family: var(--font-display); font-size: 20px; line-height: 1.1; }
+.spell-chip small { font-size: 11px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+.spell-chip.double { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.spell-chip.lit {
+  background: linear-gradient(160deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff;
+  transform: translateY(-6px) scale(1.12); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+.spell-chip.lit small { color: #fff; }
+.spell-chip.done { border-color: color-mix(in srgb, var(--success) 50%, var(--border)); }
+
+[data-motion='soft'] .abc-tile, [data-motion='soft'] .spell-row, [data-motion='soft'] .spell-chip { animation: none; opacity: 1; transform: none; }
+[data-motion='soft'] .abc-front::after, [data-motion='soft'] .abc-ripple { display: none; }
+[data-motion='soft'] .abc-ojo, [data-motion='soft'] .abc-title svg, [data-motion='soft'] .abc-hint, [data-motion='soft'] .abc-play.is-on { animation: none; }
+.abc-still .abc-tile, .abc-still .spell-row { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .abc-tile, .spell-row, .spell-chip { opacity: 1 !important; transform: none !important; }
+  .abc-front::after, .abc-ripple { display: none; }
+}

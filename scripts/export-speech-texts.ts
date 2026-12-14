@@ -32,8 +32,9 @@ function courseTexts(units: Unit[], extra: string[]): Set<string> {
 }
 
 const texts = courseTexts(ALL_UNITS, EXTRA_SPOKEN);
-for (const f of allFormulaSentences()) texts.add(f);
+for (const f of allFormulaSentences('en')) texts.add(f);
 const textsFr = courseTexts(FR_UNITS, EXTRA_SPOKEN_FR);
+for (const f of allFormulaSentences('fr')) textsFr.add(f);
 
 type Item = { key: string; text: string; lang?: string; voice?: string; speed?: number; pitch?: number };
 const items = new Map<string, Item>();

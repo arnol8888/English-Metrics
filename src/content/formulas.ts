@@ -720,6 +720,54 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
       rows: ['Precaución: Take a map [comp] | in case [conj:in case] | you [suj] | get lost. [verbo]'],
     },
   ],
+  // ───────────── Francés A1 ─────────────
+  'fr-a1-etre-avoir': [
+    {
+      section: 'Être',
+      rows: ['Afirmativa: Je [suj] | suis [verbo:être] | étudiant. [comp]', 'Afirmativa: Elles [suj] | sont [verbo:être] | à Paris. [comp]'],
+    },
+  ],
+  'fr-a1-verbes-er': [
+    {
+      section: 'La conjugación',
+      rows: [
+        'Afirmativa: Nous [suj] | parlons [verbo:raíz + -ons] | français. [comp]',
+        'Afirmativa: Ils [suj] | habitent [verbo:raíz + -ent] | à Lyon. [comp]',
+      ],
+    },
+  ],
+  'fr-a1-negation-questions': [
+    {
+      section: 'La negación',
+      rows: ['Negativa: Je [suj] | ne [neg:ne] | parle [verbo] | pas [neg:pas] | allemand. [comp]'],
+    },
+    {
+      section: 'Tres formas de preguntar',
+      rows: [
+        "Pregunta: Est-ce que [wh:est-ce que] | tu [suj] | parles [verbo] | français? [comp]",
+        'Inversión: Parles [verbo] | -tu [suj] | français? [comp]',
+      ],
+    },
+  ],
+  'fr-a1-routine': [
+    {
+      section: 'Los verbos pronominales',
+      rows: ['Afirmativa: Je [suj] | me [obj:pronombre reflexivo] | lève [verbo] | à sept heures. [time]'],
+    },
+  ],
+  'fr-a1-futur-proche': [
+    {
+      section: 'Aller + infinitivo',
+      rows: [
+        'Afirmativa: Je [suj] | vais [aux:aller] | manger [inf] | au restaurant. [comp]',
+        'Negativa: Je [suj] | ne [neg:ne] | vais [aux:aller] | pas [neg:pas] | sortir. [inf]',
+      ],
+    },
+    {
+      section: 'Vouloir, pouvoir, devoir',
+      rows: ['Afirmativa: Nous [suj] | devons [modal:devoir] | travailler. [inf]'],
+    },
+  ],
 };
 
 
@@ -730,7 +778,9 @@ export function formulasFor(unitId: string, sectionTitle: string): Formula[] {
   return groups.filter((g) => sectionTitle.startsWith(g.section)).flatMap((g) => g.rows.map(parseFormula));
 }
 
-/** Every formula sentence, for recording the voice. */
-export function allFormulaSentences(): string[] {
-  return Object.values(FORMULAS).flatMap((gs) => gs.flatMap((g) => g.rows.map((r) => parseFormula(r).sentence)));
+/** Every formula sentence of one course, for recording the voice. French units' ids start with "fr-". */
+export function allFormulaSentences(lang: 'en' | 'fr' = 'en'): string[] {
+  return Object.entries(FORMULAS)
+    .filter(([id]) => id.startsWith('fr-') === (lang === 'fr'))
+    .flatMap(([, gs]) => gs.flatMap((g) => g.rows.map((r) => parseFormula(r).sentence)));
 }

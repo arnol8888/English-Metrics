@@ -29,3 +29,14 @@ export function speechKey(text: string): string {
 
 /** Sentences read aloud outside the course content. */
 export const EXTRA_SPOKEN = ['Hello! Welcome to PolyMetrics. Let’s learn English together.'];
+
+/** Languages that have built-in recordings. */
+export type SpeechLang = 'en' | 'fr';
+
+/** File name (without .ogg) of a sentence's recording. French files start with "fr-". */
+export function audioKey(text: string, lang: SpeechLang = 'en'): string {
+  return lang === 'fr' ? `fr-${speechKey(text)}` : speechKey(text);
+}
+
+/** Sentences read aloud outside the French course content. */
+export const EXTRA_SPOKEN_FR = ['Bonjour ! Bienvenue sur PolyMetrics. Apprenons le français ensemble.'];

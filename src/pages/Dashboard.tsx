@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookA, Compass, PenLine } from 'lucide-react';
-import { getLevel, getUnit } from '../content';
+import { getUnit } from '../content';
+import { useCourse } from '../lib/course';
+import { lastUnitOf, placementOf } from '../store/progress';
 import { useProgress } from '../store/progress';
 import { nextRecommended, nextStep, STEP_LABEL, unitSteps } from '../lib/stats';
 import { LevelChip, Stepper } from '../components/ui';
@@ -21,9 +23,13 @@ let greeted = false;
 export default function Dashboard() {
   const s = useProgress();
   const navigate = useNavigate();
-  const last = s.lastUnit ? getUnit(s.lastUnit) : undefined;
-  const unit = last && !s.units[last.id]?.passedAt ? last : nextRecommended(s.units, s.placement?.level);
-  const isNew = s.xp === 0 && !s.placement;
+  const course = useCourse();
+  const lastId = lastUnitOf(s, course.lang);
+  const placement = placementOf(s, course.lang);
+  const last = lastId ? getUnit(lastId) : undefined;
+  const unit = last && !s.units[last.id]?.passedAt ? last : nextRecommended(s.units, placement?.level, course.lang);
+  // New to this course: nothing passed or started in it yet
+  const isNew = !placement && !course.units.some((u) => s.units[u.id]);
   // Blu says hello out loud once each time the app opens
   const [hello] = useState<BluCue | undefined>(() => {
     if (greeted) return undefined;
@@ -37,7 +43,7 @@ export default function Dashboard() {
       <div className="page page-narrow home">
         <BluStage mood="happy" size={200} className="home-stage">
           <div className="teacher-hello">¡Felicidades{name}!</div>
-          Aprobaste todos los temas de A1 a C2. Puedes repasar cualquier tema o el vocabulario cuando quieras.
+          Aprobaste todos los temas de {course.info.name.toLowerCase()} que hay por ahora. Puedes repasar cualquier tema o el vocabulario cuando quieras.
         </BluStage>
         <div className="home-card card">
           <button className="btn btn-primary btn-lg home-go" onClick={() => navigate('/vocab')}>
@@ -48,7 +54,7 @@ export default function Dashboard() {
     );
   }
 
-  const level = getLevel(unit.level)!;
+  const level = course.getLevel(unit.level)!;
   const p = s.units[unit.id];
   const step = nextStep(unit, p);
   const stepId = step === 'done' ? 'lesson' : step;
@@ -61,7 +67,7 @@ export default function Dashboard() {
           ¡{greeting()}{name}!
         </div>
         {isNew ? (
-          <>Soy {TEACHER_NAME}, tu maestro de inglés. Te acompaño desde lo más básico hasta el nivel más avanzado. ¿Empezamos?</>
+          <>Soy {TEACHER_NAME}, tu maestro de {course.langName}. Te acompaño desde lo más básico hasta el nivel más avanzado. ¿Empezamos?</>
         ) : (
           <>Qué gusto verte. Hoy seguimos con <strong>{unit.titleEs}</strong>.</>
         )}
@@ -83,7 +89,7 @@ export default function Dashboard() {
           </button>
           {isNew && (
             <button className="btn btn-lg" onClick={() => navigate('/placement')}>
-              <Compass size={18} /> Ya sé algo de inglés: test de nivel
+              <Compass size={18} /> Ya sé algo de {course.langName}: test de nivel
             </button>
           )}
         </div>

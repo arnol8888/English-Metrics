@@ -59,8 +59,14 @@ interface State {
   activity: Record<string, number>; // day -> xp
   streak: { count: number; lastDay?: string };
   cards: Record<string, CardState>; // key = unitId::word
+  /** The last English topic opened. */
   lastUnit?: string;
+  /** The last French topic opened. */
+  lastUnitFr?: string;
+  /** English placement test result. */
   placement?: { level: LevelId; date: string };
+  /** French placement test result. */
+  placementFr?: { level: LevelId; date: string };
   settings: Settings;
 
   addXp: (n: number) => void;
@@ -68,8 +74,9 @@ interface State {
   markVocab: (unitId: string) => void;
   recordPractice: (unitId: string, score: number, correct: number) => void;
   recordExam: (unitId: string, score: number) => void;
-  recordLevelExam: (level: LevelId, score: number) => void;
-  recordPlacement: (level: LevelId, score: number) => void;
+  /** `key` is the level id for English ("A1") and "fr-A1" for French (see levelKey). */
+  recordLevelExam: (key: string, score: number) => void;
+  recordPlacement: (level: LevelId, score: number, lang?: LearnLanguage) => void;
   reviewCard: (key: string, known: boolean) => void;
   setLastUnit: (id: string) => void;
   updateSettings: (s: Partial<Settings>) => void;
@@ -102,7 +109,9 @@ const initial = {
   streak: { count: 0 },
   cards: {},
   lastUnit: undefined,
+  lastUnitFr: undefined,
   placement: undefined,
+  placementFr: undefined,
   settings: { rate: 0.95, showTranslations: true, dailyGoal: 50, name: '' },
 };
 
@@ -178,10 +187,13 @@ export const useProgress = create<State>()(
         get().addXp(passedNow ? 200 : 20);
       },
 
-      recordPlacement: (level, score) =>
+      recordPlacement: (level, score, lang = 'en') =>
         set((s) => ({
-          placement: { level, date: new Date().toISOString() },
-          history: [...s.history, { kind: 'placement' as const, ref: level, score, date: new Date().toISOString() }].slice(-300),
+          ...(lang === 'fr' ? { placementFr: { level, date: new Date().toISOString() } } : { placement: { level, date: new Date().toISOString() } }),
+          history: [
+            ...s.history,
+            { kind: 'placement' as const, ref: lang === 'fr' ? `fr-${level}` : level, score, date: new Date().toISOString() },
+          ].slice(-300),
         })),
 
       reviewCard: (key, known) => {
@@ -191,7 +203,7 @@ export const useProgress = create<State>()(
         if (known) get().addXp(1);
       },
 
-      setLastUnit: (id) => set({ lastUnit: id }),
+      setLastUnit: (id) => set(id.startsWith('fr-') ? { lastUnitFr: id } : { lastUnit: id }),
 
       updateSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
 
@@ -208,7 +220,9 @@ export const useProgress = create<State>()(
           streak: d.streak ?? { count: 0 },
           cards: d.cards ?? {},
           lastUnit: d.lastUnit,
+          lastUnitFr: d.lastUnitFr,
           placement: d.placement,
+          placementFr: d.placementFr,
           settings: { ...initial.settings, ...(d.settings ?? {}) },
         });
         return true;
@@ -239,3 +253,9 @@ export function cardKey(unitId: string, word: string) {
 }
 
 export { addDays };
+
+/** The last topic opened in a course. */
+export const lastUnitOf = (s: Pick<State, 'lastUnit' | 'lastUnitFr'>, lang: LearnLanguage) => (lang === 'fr' ? s.lastUnitFr : s.lastUnit);
+
+/** The placement test result of a course. */
+export const placementOf = (s: Pick<State, 'placement' | 'placementFr'>, lang: LearnLanguage) => (lang === 'fr' ? s.placementFr : s.placement);

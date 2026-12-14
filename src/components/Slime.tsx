@@ -285,6 +285,22 @@ export const BLU_TIPS = [
   'Pon tu teléfono en inglés unos días. Aprenderás palabras sin darte cuenta.',
 ];
 
+/** Blu's tips in the French course. Written for this app. */
+export const BLU_TIPS_FR = [
+  'Repasa un poco cada día: 10 minutos diarios valen más que dos horas una vez por semana.',
+  'Di las frases en voz alta. Tu boca también necesita practicar los sonidos nasales.',
+  'Aprende cada sustantivo con su artículo: le livre, la table. Así recuerdas el género.',
+  'Equivocarte es parte de aprender. Cada error te enseña algo.',
+  'Muchas letras finales no suenan: Paris se dice "pari" y ils parlent, "il parl".',
+  '"Bonjour" al entrar a cualquier tienda en Francia. ¡Es casi obligatorio!',
+  'Si dudas entre tu y vous, usa vous. Siempre es educado.',
+  'La u francesa (tu, rue) se dice con los labios de "u" mientras dices "i".',
+  'Muchas palabras se parecen al español, pero ojo: "la mer" es "el mar" y "le lait" es "la leche".',
+  'Escucha canciones en francés y busca la letra. Aprenderás el ritmo del idioma.',
+  'Los franceses dicen "on" mucho más que "nous": on y va, on mange.',
+  'Pon tu teléfono en francés unos días. Aprenderás palabras sin darte cuenta.',
+];
+
 /**
  * Blu on a stage: a soft glowing aura, floating lights and a lit floor.
  * Click Blu to make it bounce and hear a tip.
@@ -327,7 +343,8 @@ export function BluStage({
   }, []);
   const [poke, setPoke] = useState<Reaction | null>(null);
   const [tip, setTip] = useState<number | null>(null);
-  const start = useMemo(() => Math.floor(Math.random() * BLU_TIPS.length), []);
+  const tipList = useProgress((st) => st.settings.language) === 'fr' ? BLU_TIPS_FR : BLU_TIPS;
+  const start = useMemo(() => Math.floor(Math.random() * tipList.length), [tipList]);
   const shown: SlimeMood = speaking && (mood === 'idle' || mood === 'think') ? 'talk' : tip !== null && mood === 'idle' ? 'talk' : mood;
 
   useEffect(() => {
@@ -340,7 +357,7 @@ export function BluStage({
     sfx('boing');
     const n = (poke?.n ?? 0) + 1;
     setPoke({ type: n % 3 === 0 ? 'spin' : 'squish', n });
-    if (tips) setTip((t) => ((t ?? start) + 1) % BLU_TIPS.length);
+    if (tips) setTip((t) => ((t ?? start) + 1) % tipList.length);
     const line = bluLine('poke', n);
     setSaid(line);
     setTimeout(() => bluSpeak(line), 220);
@@ -354,7 +371,7 @@ export function BluStage({
           {tip !== null ? (
             <>
               <div className="stage-tip-label">Consejo de {TEACHER_NAME}</div>
-              {BLU_TIPS[tip]}
+              {tipList[tip % tipList.length]}
             </>
           ) : (
             children

@@ -720,6 +720,148 @@ export const FORMULAS: Record<string, FormulaGroup[]> = {
       rows: ['Precaución: Take a map [comp] | in case [conj:in case] | you [suj] | get lost. [verbo]'],
     },
   ],
+  // ───────────── Francés A1 ─────────────
+  'fr-a1-etre-avoir': [
+    {
+      section: 'Être',
+      rows: ['Afirmativa: Je [suj] | suis [verbo:être] | étudiant. [comp]', 'Afirmativa: Elles [suj] | sont [verbo:être] | à Paris. [comp]'],
+    },
+  ],
+  'fr-a1-verbes-er': [
+    {
+      section: 'La conjugación',
+      rows: [
+        'Afirmativa: Nous [suj] | parlons [verbo:raíz + -ons] | français. [comp]',
+        'Afirmativa: Ils [suj] | habitent [verbo:raíz + -ent] | à Lyon. [comp]',
+      ],
+    },
+  ],
+  'fr-a1-negation-questions': [
+    {
+      section: 'La negación',
+      rows: ['Negativa: Je [suj] | ne [neg:ne] | parle [verbo] | pas [neg:pas] | allemand. [comp]'],
+    },
+    {
+      section: 'Tres formas de preguntar',
+      rows: [
+        "Pregunta: Est-ce que [wh:est-ce que] | tu [suj] | parles [verbo] | français? [comp]",
+        'Inversión: Parles [verbo] | -tu [suj] | français? [comp]',
+      ],
+    },
+  ],
+  'fr-a1-routine': [
+    {
+      section: 'Los verbos pronominales',
+      rows: ['Afirmativa: Je [suj] | me [obj:pronombre reflexivo] | lève [verbo] | à sept heures. [time]'],
+    },
+  ],
+  'fr-a1-futur-proche': [
+    {
+      section: 'Aller + infinitivo',
+      rows: [
+        'Afirmativa: Je [suj] | vais [aux:aller] | manger [inf] | au restaurant. [comp]',
+        'Negativa: Je [suj] | ne [neg:ne] | vais [aux:aller] | pas [neg:pas] | sortir. [inf]',
+      ],
+    },
+    {
+      section: 'Vouloir, pouvoir, devoir',
+      rows: ['Afirmativa: Nous [suj] | devons [modal:devoir] | travailler. [inf]'],
+    },
+  ],
+  // ───────────── Francés A2 ─────────────
+  'fr-a2-passe-compose-avoir': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: J' [suj] | ai [aux:avoir] | mangé [part] | au restaurant. [comp]"],
+    },
+    {
+      section: 'Negación y preguntas',
+      rows: ["Negativa: Je [suj] | n' [neg:ne] | ai [aux:avoir] | pas [neg:pas] | vu [part] | le film. [obj]"],
+    },
+  ],
+  'fr-a2-passe-compose-etre': [
+    {
+      section: 'La concordancia',
+      rows: ['Afirmativa: Elle [suj] | est [aux:être] | allée [part:participio + e] | au cinéma. [comp]'],
+    },
+  ],
+  'fr-a2-futur-simple': [
+    {
+      section: 'Cómo se forma',
+      rows: ['Afirmativa: Nous [suj] | parlerons [verbo:infinitivo + -ons] | demain. [time]'],
+    },
+  ],
+  'fr-a2-comparaison': [
+    {
+      section: 'El comparativo',
+      rows: ['Comparativo: Paul [suj] | est [verbo:être] | plus [adv:plus / moins / aussi] | grand [adj] | que moi. [comp]'],
+    },
+  ],
+  // ───────────── French B1–C2 ─────────────
+  'fr-b1-conditionnel': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Je [suj] | voudrais [verbo:raíz del futuro + -ais] | un café. [obj]"],
+    },
+  ],
+  'fr-b1-si': [
+    {
+      section: 'Dos tipos de condición',
+      rows: [
+        "Condición: Si [conj] | tu [suj] | finis [verbo:presente] | tôt, [time] | on ira [modal:futuro] | au cinéma. [comp]",
+        "Condición: Si [conj] | j' [suj] | avais [verbo:imperfecto] | de l'argent, [obj] | je voyagerais. [modal:condicional]",
+      ],
+    },
+  ],
+  'fr-b1-subjonctif': [
+    {
+      section: 'Cuándo se usa',
+      rows: ["Afirmativa: Il faut [verbo:expresión] | que [conj] | tu [suj] | viennes [verbo:subjuntivo] | demain. [time]"],
+    },
+  ],
+  'fr-b1-plus-que-parfait': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: J' [suj] | avais [aux:avoir / être en imperfecto] | déjà [adv] | mangé. [part]"],
+    },
+  ],
+  'fr-b1-passif': [
+    {
+      section: 'Cómo se forma',
+      rows: ['Pasiva: La lettre [suj] | a été [be:être conjugado] | écrite [part:participio + concordancia] | par Paul. [comp:par + agente]'],
+    },
+  ],
+  'fr-b2-futur-anterieur': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Quand [conj] | tu [suj] | auras [aux:avoir / être en futuro] | fini, [part] | on partira. [comp]"],
+    },
+  ],
+  'fr-b2-faire-causatif': [
+    {
+      section: 'Faire + infinitivo',
+      rows: ['Afirmativa: Je [suj] | fais [verbo:faire] | réparer [inf] | ma voiture. [obj]'],
+    },
+    {
+      section: 'Se faire + infinitivo',
+      rows: ['Afirmativa: Je [suj] | me suis fait [verbo:se faire] | couper [inf] | les cheveux. [obj]'],
+    },
+  ],
+  'fr-c1-subjonctif-passe': [
+    {
+      section: 'Cómo se forma',
+      rows: ["Afirmativa: Je suis content [verbo:sentimiento] | que [conj] | tu [suj] | sois [aux:subjuntivo de être / avoir] | venu. [part]"],
+    },
+  ],
+  'fr-c1-mise-en-relief': [
+    {
+      section: "C'est… qui",
+      rows: [
+        "Afirmativa: C'est [verbo:c'est] | Marie [suj] | qui [rel] | a gagné. [comp]",
+        "Afirmativa: Ce qui [rel] | me plaît, [verbo] | c'est [extra] | la musique. [comp]",
+      ],
+    },
+  ],
 };
 
 
@@ -730,7 +872,9 @@ export function formulasFor(unitId: string, sectionTitle: string): Formula[] {
   return groups.filter((g) => sectionTitle.startsWith(g.section)).flatMap((g) => g.rows.map(parseFormula));
 }
 
-/** Every formula sentence, for recording the voice. */
-export function allFormulaSentences(): string[] {
-  return Object.values(FORMULAS).flatMap((gs) => gs.flatMap((g) => g.rows.map((r) => parseFormula(r).sentence)));
+/** Every formula sentence of one course, for recording the voice. French units' ids start with "fr-". */
+export function allFormulaSentences(lang: 'en' | 'fr' = 'en'): string[] {
+  return Object.entries(FORMULAS)
+    .filter(([id]) => id.startsWith('fr-') === (lang === 'fr'))
+    .flatMap(([, gs]) => gs.flatMap((g) => g.rows.map((r) => parseFormula(r).sentence)));
 }

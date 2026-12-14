@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brain, Search } from 'lucide-react';
-import { ALL_UNITS, LEVEL_IDS } from '../content';
+import { LEVEL_IDS } from '../content';
+import { useCourse } from '../lib/course';
 import Flashcards, { type Card } from '../components/Flashcards';
 import Pron from '../components/Pron';
 import { SpeakButton } from '../components/ui';
@@ -19,17 +20,19 @@ export default function VocabPage() {
   const [session, setSession] = useState<Card[] | null>(null);
   const [q, setQ] = useState('');
   const [lv, setLv] = useState<string>('all');
+  const course = useCourse();
 
   const all = useMemo(
     () =>
-      ALL_UNITS.flatMap((u) =>
+      course.units.flatMap((u) =>
         (u.vocab ?? []).map((v) => ({ key: cardKey(u.id, v.en), en: v.en, es: v.es, ex: v.ex, tag: `${u.level} · ${u.titleEs}`, level: u.level, unitId: u.id })),
       ),
-    [],
+    [course],
   );
 
   // Words the learner saved from their own subtitles go into the same review boxes.
-  const episodes = useSubtitles((s) => s.episodes);
+  const allEpisodes = useSubtitles((s) => s.episodes);
+  const episodes = course.lang === 'en' ? allEpisodes : [];
   const fromSubs = useMemo(
     () =>
       episodes.flatMap((e) =>
@@ -94,7 +97,7 @@ export default function VocabPage() {
           <div className="row mb">
             <div className="search" style={{ flex: 1, marginBottom: 0 }}>
               <Search size={16} />
-              <input placeholder="Buscar en inglés o español…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input placeholder={`Buscar en ${course.langName} o español…`} value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <select className="select" value={lv} onChange={(e) => setLv(e.target.value)}>
               <option value="all">Todos los niveles</option>

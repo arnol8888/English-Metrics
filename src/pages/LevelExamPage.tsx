@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Award } from 'lucide-react';
-import { getLevel } from '../content';
+import { useCourse } from '../lib/course';
 import type { LevelId } from '../content/types';
 import ExerciseRunner from '../components/ExerciseRunner';
 import { buildLevelExam, PASS_MARK } from '../lib/exams';
@@ -10,12 +10,13 @@ import { LevelChip, pct } from '../components/ui';
 
 export default function LevelExamPage() {
   const { levelId = 'A1' } = useParams();
-  const level = getLevel(levelId);
-  const rec = useProgress((s) => (level ? s.levelExams[level.id] : undefined));
+  const course = useCourse();
+  const level = course.getLevel(levelId);
+  const rec = useProgress((s) => (level ? s.levelExams[course.key(level.id)] : undefined));
   const record = useProgress((s) => s.recordLevelExam);
   const [attempt, setAttempt] = useState(0);
   const [started, setStarted] = useState(false);
-  const exercises = useMemo(() => (level ? buildLevelExam(level.id as LevelId, Date.now() + attempt) : []), [level, attempt]);
+  const exercises = useMemo(() => (level ? buildLevelExam(level.id as LevelId, Date.now() + attempt, course.lang) : []), [level, attempt, course.lang]);
   if (!level) return <div className="page">Nivel no encontrado.</div>;
 
   return (
@@ -40,7 +41,7 @@ export default function LevelExamPage() {
             exercises={exercises}
             mode="exam"
             title={`Examen final · ${level.nameEs}`}
-            onFinish={(r) => record(level.id as LevelId, r.score)}
+            onFinish={(r) => record(course.key(level.id), r.score)}
             onExit={() => setStarted(false)}
             resultActions={
               <button className="btn btn-primary" onClick={() => { setAttempt((a) => a + 1); }}>

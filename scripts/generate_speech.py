@@ -1,6 +1,7 @@
-"""Records every sentence in texts.json with the Kokoro-82M English voices (Apache-2.0).
+"""Records every sentence in texts.json with the Kokoro-82M voices (Apache-2.0).
 
-Course sentences use the main voice. Blu's lines carry their own "voice", "speed" and "pitch"
+English sentences use the main voice. French sentences carry "lang": "f" and Kokoro's French
+voice (ff_siwis), whose pronunciation comes from espeak-ng. Blu's lines carry their own "voice", "speed" and "pitch"
 (semitones up; raising the pitch also shortens the clip, which is why Blu is recorded slower).
 
 Usage: python scripts/generate_speech.py .speech/texts.json public/speech
@@ -50,8 +51,12 @@ def main() -> None:
     if not todo:
         return
 
-    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    pipelines: dict[str, KPipeline] = {}
     for n, it in enumerate(todo, 1):
+        lang = it.get("lang", "a")
+        if lang not in pipelines:
+            pipelines[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
+        pipeline = pipelines[lang]
         chunks = []
         for _, _, audio in pipeline(it["text"], voice=it.get("voice", VOICE), speed=it.get("speed", 1.0)):
             if audio is None:

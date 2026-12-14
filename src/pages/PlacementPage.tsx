@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Compass } from 'lucide-react';
-import { getLevel } from '../content';
+import { useCourse, usePlacement } from '../lib/course';
 import ExerciseRunner from '../components/ExerciseRunner';
 import { buildPlacementTest, placementResult } from '../lib/exams';
 import { useProgress } from '../store/progress';
@@ -12,9 +12,12 @@ export default function PlacementPage() {
   const [attempt, setAttempt] = useState(0);
   const [stage, setStage] = useState<'intro' | 'test' | 'done'>('intro');
   const [result, setResult] = useState<LevelId | null>(null);
-  const questions = useMemo(() => buildPlacementTest(Date.now() + attempt), [attempt]);
+  const course = useCourse();
+  const questions = useMemo(() => buildPlacementTest(Date.now() + attempt, course.lang), [attempt, course.lang]);
   const record = useProgress((s) => s.recordPlacement);
-  const placement = useProgress((s) => s.placement);
+  const placement = usePlacement();
+  const first = course.levels.find((l) => l.units.length)?.id ?? 'A1';
+  const last = [...course.levels].reverse().find((l) => l.units.length)?.id ?? 'C2';
   const navigate = useNavigate();
 
   if (stage === 'intro') {
@@ -24,7 +27,7 @@ export default function PlacementPage() {
           <Compass size={48} color="#3fb6ff" />
           <h1 style={{ marginTop: 12 }}>Test de nivel</h1>
           <p className="muted" style={{ maxWidth: 520, margin: '0 auto 18px' }}>
-            {questions.length} preguntas que van de A1 a C2. Responde con calma y sin diccionario: si no sabes una, elige la que te parezca. Al final te recomendamos por dónde empezar.
+            {questions.length} preguntas de {course.langName} que van de {first} a {last}. Responde con calma y sin diccionario: si no sabes una, elige la que te parezca. Al final te recomendamos por dónde empezar.
           </p>
           {placement && <p className="small muted">Tu último resultado: {placement.level}</p>}
           <button className="btn btn-primary btn-lg" disabled={!questions.length} onClick={() => setStage('test')}>
@@ -36,7 +39,7 @@ export default function PlacementPage() {
   }
 
   if (stage === 'done' && result) {
-    const lv = getLevel(result)!;
+    const lv = course.getLevel(result)!;
     return (
       <div className="page page-narrow fade-in">
         <div className="card result-hero pop">
@@ -60,8 +63,9 @@ export default function PlacementPage() {
       <PlacementRunner
         key={attempt}
         questions={questions}
+        lang={course.lang}
         onDone={(lvl, score) => {
-          record(lvl, score);
+          record(lvl, score, course.lang);
           setResult(lvl);
           setStage('done');
         }}
@@ -72,7 +76,7 @@ export default function PlacementPage() {
 }
 
 /** Runs the placement questions in exam mode and works out the level from the answers. */
-function PlacementRunner({ questions, onDone, onExit }: { questions: ReturnType<typeof buildPlacementTest>; onDone: (l: LevelId, score: number) => void; onExit: () => void }) {
+function PlacementRunner({ questions, lang, onDone, onExit }: { questions: ReturnType<typeof buildPlacementTest>; lang: 'en' | 'fr'; onDone: (l: LevelId, score: number) => void; onExit: () => void }) {
   // ExerciseRunner reports only the total, so we track each answer by wrapping the exercises' grading.
   const answers = useMemo(() => new Map<number, boolean>(), []);
   const exercises = questions.map((q) => q.exercise);
@@ -85,7 +89,7 @@ function PlacementRunner({ questions, onDone, onExit }: { questions: ReturnType<
       onAnswer={(idx, credit) => answers.set(idx, credit >= 0.5)}
       onFinish={(r) => {
         const results = questions.map((q, i) => ({ level: q.level, correct: answers.get(i) ?? false }));
-        onDone(placementResult(results), r.score);
+        onDone(placementResult(results, lang), r.score);
       }}
     />
   );

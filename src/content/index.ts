@@ -5,6 +5,8 @@ import { units as b1 } from './b1';
 import { units as b2 } from './b2';
 import { units as c1 } from './c1';
 import { units as c2 } from './c2';
+import { FR_LEVELS } from './fr';
+import type { LearnLanguage } from '../store/progress';
 
 export const LEVELS: Level[] = [
   {
@@ -95,25 +97,42 @@ export const LEVELS: Level[] = [
   },
 ];
 
+/** Every English unit. (English-only features, like subtitles, use this list.) */
 export const ALL_UNITS: Unit[] = LEVELS.flatMap((l) => l.units);
+export const FR_UNITS: Unit[] = FR_LEVELS.flatMap((l) => l.units);
+export { FR_LEVELS };
 
-const unitIndex = new Map(ALL_UNITS.map((u) => [u.id, u]));
+/** The levels of each course. */
+export const COURSES: Record<LearnLanguage, Level[]> = { en: LEVELS, fr: FR_LEVELS };
+const COURSE_UNITS: Record<LearnLanguage, Unit[]> = { en: ALL_UNITS, fr: FR_UNITS };
+
+export const levelsFor = (lang: LearnLanguage = 'en'): Level[] => COURSES[lang] ?? LEVELS;
+export const unitsFor = (lang: LearnLanguage = 'en'): Unit[] => COURSE_UNITS[lang] ?? ALL_UNITS;
+
+/** French units have ids that start with "fr-". */
+export const langOfUnit = (u: Unit | string): LearnLanguage => ((typeof u === 'string' ? u : u.id).startsWith('fr-') ? 'fr' : 'en');
+
+/** Where a level's final exam result is stored: "A1" for English, "fr-A1" for French. */
+export const levelKey = (lang: LearnLanguage, id: string): string => (lang === 'fr' ? `fr-${id}` : id);
+
+const unitIndex = new Map([...ALL_UNITS, ...FR_UNITS].map((u) => [u.id, u]));
 
 export function getUnit(id: string): Unit | undefined {
   return unitIndex.get(id);
 }
 
-export function getLevel(id: string): Level | undefined {
-  return LEVELS.find((l) => l.id === id.toUpperCase());
+export function getLevel(id: string, lang: LearnLanguage = 'en'): Level | undefined {
+  return levelsFor(lang).find((l) => l.id === id.toUpperCase());
 }
 
 export function levelOfUnit(u: Unit): Level {
-  return LEVELS.find((l) => l.id === u.level)!;
+  return levelsFor(langOfUnit(u)).find((l) => l.id === u.level)!;
 }
 
 export function nextUnit(id: string): Unit | undefined {
-  const i = ALL_UNITS.findIndex((u) => u.id === id);
-  return i >= 0 ? ALL_UNITS[i + 1] : undefined;
+  const list = unitsFor(langOfUnit(id));
+  const i = list.findIndex((u) => u.id === id);
+  return i >= 0 ? list[i + 1] : undefined;
 }
 
 export const CATEGORY_LABEL: Record<Unit['category'], string> = {

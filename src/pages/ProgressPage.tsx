@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Flame, GraduationCap, Target } from 'lucide-react';
-import { getLevel, getUnit, LEVELS } from '../content';
+import { getUnit } from '../content';
+import { useCourse } from '../lib/course';
 import { levelStats, overallStats } from '../lib/stats';
 import { PASS_MARK } from '../lib/exams';
 import { addDays, liveStreak, today, useProgress } from '../store/progress';
@@ -21,9 +22,13 @@ function StatCard({ icon, color, value, label }: { icon: ReactNode; color: strin
 
 export default function ProgressPage() {
   const s = useProgress();
-  const overall = overallStats(s.units);
-  const history = [...s.history].reverse().slice(0, 25);
-  const exams = Object.values(s.units).filter((u) => u.examAttempts > 0);
+  const course = useCourse();
+  const LEVELS = course.levels;
+  const overall = overallStats(s.units, course.lang);
+  // Only this course's exams: French refs start with "fr-"
+  const inCourse = (ref: string) => (ref.startsWith('fr-') ? 'fr' : 'en') === course.lang;
+  const history = [...s.history].reverse().filter((h) => inCourse(h.ref)).slice(0, 25);
+  const exams = course.units.map((u) => s.units[u.id]).filter((u) => u && u.examAttempts > 0);
   const avg = exams.length ? exams.reduce((n, u) => n + u.examBest, 0) / exams.length : 0;
   const todayXp = s.activity[today()] ?? 0;
   const week = Array.from({ length: 7 }, (_, k) => {
@@ -90,7 +95,7 @@ export default function ProgressPage() {
           <tbody>
             {LEVELS.map((l) => {
               const st = levelStats(l, s.units);
-              const ex = s.levelExams[l.id];
+              const ex = s.levelExams[course.key(l.id)];
               return (
                 <tr key={l.id}>
                   <td><Link to={`/level/${l.id}`} className="row" style={{ gap: 10 }}><LevelChip id={l.id} color={l.color} size={30} /> {l.nameEs}</Link></td>
@@ -109,12 +114,13 @@ export default function ProgressPage() {
         {!history.length && <div className="empty">Aún no has hecho ningún examen.</div>}
         <div className="stack" style={{ gap: 8 }}>
           {history.map((h, i) => {
+            const ref = h.ref.replace(/^fr-/, '');
             const name =
               h.kind === 'unit'
                 ? `${getUnit(h.ref)?.level ?? ''} · ${getUnit(h.ref)?.titleEs ?? h.ref}`
                 : h.kind === 'level'
-                  ? `Examen final ${h.ref} · ${getLevel(h.ref)?.nameEs ?? ''}`
-                  : `Test de nivel → ${h.ref}`;
+                  ? `Examen final ${ref} · ${course.getLevel(ref)?.nameEs ?? ''}`
+                  : `Test de nivel → ${ref}`;
             return (
               <div key={i} className="row-between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
                 <span>{name}</span>

@@ -1,7 +1,9 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookA, PenLine, Play, RotateCcw, Shuffle } from 'lucide-react';
-import { LEVELS, getUnit } from '../content';
+import { getUnit } from '../content';
+import { useCourse } from '../lib/course';
+import { lastUnitOf, placementOf } from '../store/progress';
 import type { LevelId } from '../content/types';
 import { useProgress } from '../store/progress';
 import { buildPractice, grammarUnits, vocabPool, type PracticeMode } from '../lib/practice';
@@ -31,17 +33,20 @@ export default function PracticePage() {
   const s = useProgress();
   const mode: PracticeMode | undefined = modeParam === 'vocab' || modeParam === 'grammar' ? modeParam : undefined;
 
-  const myLevel: LevelId | 'all' = s.placement?.level ?? (s.lastUnit ? getUnit(s.lastUnit)?.level : undefined) ?? 'all';
+  const course = useCourse();
+  const LEVELS = course.levels.filter((l) => l.units.length);
+  const lastId = lastUnitOf(s, course.lang);
+  const myLevel: LevelId | 'all' = placementOf(s, course.lang)?.level ?? (lastId ? getUnit(lastId)?.level : undefined) ?? 'all';
   const [level, setLevel] = useState<LevelId | 'all'>(myLevel);
   const [unitId, setUnitId] = useState('');
   const [count, setCount] = useState(10);
   const [seed, setSeed] = useState(0);
 
-  const topics = useMemo(() => grammarUnits(level), [level]);
-  const words = useMemo(() => vocabPool(level).length, [level]);
+  const topics = useMemo(() => grammarUnits(level, course.lang), [level, course.lang]);
+  const words = useMemo(() => vocabPool(level, course.lang).length, [level, course.lang]);
   const exercises = useMemo(
-    () => (mode && seed ? buildPractice({ mode, level, unitId: mode === 'grammar' ? unitId || undefined : undefined, count, seed }) : []),
-    [mode, level, unitId, count, seed],
+    () => (mode && seed ? buildPractice({ mode, level, unitId: mode === 'grammar' ? unitId || undefined : undefined, count, seed, lang: course.lang }) : []),
+    [mode, level, unitId, count, seed, course.lang],
   );
 
   const start = () => {

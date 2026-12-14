@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { BarChart3, BookOpen, Captions, Check, ChevronDown, Compass, Dumbbell, Flame, GraduationCap, Home, Layers, Moon, Search, Settings, Sparkles, Sun } from 'lucide-react';
-import { ALL_UNITS } from '../content';
+import { unitsFor, type Unit } from '../content';
 import { liveStreak, today, useProgress } from '../store/progress';
 import Logo from './Logo';
 import { CountUp, ProgressBar } from './ui';
@@ -31,8 +31,8 @@ const groups: { title: string; links: NavItem[] }[] = [
   },
 ];
 
-/** French has no lessons yet, so its menu only has the home page. */
-const frenchGroups: { title: string; links: NavItem[] }[] = [{ title: '', links: [{ to: '/', label: 'Inicio', icon: Home, end: true }] }];
+/** Subtitles are an English tool for now, so the French menu leaves them out. */
+const frenchGroups = groups.map((g) => ({ ...g, links: g.links.filter((l) => l.to !== '/subtitles') }));
 
 /** The language being learned, under the logo. Click it to switch. */
 function LanguageSwitch() {
@@ -104,7 +104,7 @@ function searchText(s: string) {
 
 /** Searchable text per topic: its names and keywords, then its summary and lesson sections. */
 const SEARCH_INDEX = new Map(
-  ALL_UNITS.map((u) => [
+  [...unitsFor('en'), ...unitsFor('fr')].map((u) => [
     u.id,
     {
       main: searchText(`${u.level} ${u.title} ${u.titleEs} ${(u.keywords ?? []).join(' | ')}`),
@@ -137,15 +137,15 @@ export default function Sidebar() {
     if (t.length < 3) return [];
     // Topics whose name or keywords match come first, then those where the
     // word only shows up in the summary or a lesson section (e.g. "hora").
-    const strong: typeof ALL_UNITS = [];
-    const weak: typeof ALL_UNITS = [];
-    for (const u of ALL_UNITS) {
+    const strong: Unit[] = [];
+    const weak: Unit[] = [];
+    for (const u of unitsFor(lang)) {
       const idx = SEARCH_INDEX.get(u.id)!;
       if (idx.main.includes(t)) strong.push(u);
       else if (idx.extra.includes(t)) weak.push(u);
     }
     return [...strong, ...weak].slice(0, 12);
-  }, [q]);
+  }, [q, lang]);
 
   return (
     <aside className="sidebar">
@@ -159,7 +159,7 @@ export default function Sidebar() {
 
       <LanguageSwitch />
 
-      {lang === 'en' && (
+      {(
       <div className="search">
         <Search size={16} />
         <input

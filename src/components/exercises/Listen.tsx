@@ -6,6 +6,7 @@ import { speak } from '../../lib/speech';
 import { NoEnglishVoiceHelp } from '../VoiceNotice';
 import { useProgress } from '../../store/progress';
 import type { ExerciseProps } from './types';
+import AccentBar from '../AccentBar';
 
 export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: ExerciseProps<ListenExercise>) {
   const [val, setVal] = useState('');
@@ -51,6 +52,7 @@ export default function Listen({ ex, locked, reveal, checkLabel, onSubmit }: Exe
         onChange={(e) => setVal(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && submit()}
       />
+      <AccentBar input={ref} value={val} onChange={setVal} disabled={locked} />
       {!locked && (
         <div className="exercise-actions">
           <button className="btn btn-ghost" onClick={() => onSubmit(0, '')} title="Deja la pregunta en blanco y pierdes el punto">

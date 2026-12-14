@@ -13,6 +13,7 @@ import { useProgress } from '../store/progress';
 export default function SettingsPage() {
   const settings = useProgress((s) => s.settings);
   const update = useProgress((s) => s.updateSettings);
+  const fr = settings.language === 'fr';
   const reset = useProgress((s) => s.reset);
   const importData = useProgress((s) => s.importData);
   const { voices, loading, refresh } = useEnglishVoices();
@@ -20,8 +21,8 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const exportData = () => {
-    const { units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st } = useProgress.getState();
-    const blob = new Blob([JSON.stringify({ app: 'polymetrics', version: 1, units, levelExams, history, xp, activity, streak, cards, lastUnit, placement, settings: st }, null, 2)], { type: 'application/json' });
+    const { units, levelExams, history, xp, activity, streak, cards, lastUnit, lastUnitFr, placement, placementFr, settings: st } = useProgress.getState();
+    const blob = new Blob([JSON.stringify({ app: 'polymetrics', version: 1, units, levelExams, history, xp, activity, streak, cards, lastUnit, lastUnitFr, placement, placementFr, settings: st }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `polymetrics-progreso-${new Date().toISOString().slice(0, 10)}.json`;
@@ -146,7 +147,7 @@ export default function SettingsPage() {
         <div className="row-between">
           <div>
             <div style={{ fontWeight: 600 }}>Voz de Blu</div>
-            <div className="small muted">Blu te habla en inglés: te saluda, te felicita, te anima y te avisa cuando hay una pista.</div>
+            <div className="small muted">Blu te habla en {fr ? 'francés' : 'inglés'}: te saluda, te felicita, te anima y te avisa cuando hay una pista.</div>
           </div>
           <div className="row" style={{ gap: 10 }}>
             <button className="btn btn-sm" onClick={() => bluSpeak(bluLine('hello'), true)}>
@@ -193,6 +194,7 @@ export default function SettingsPage() {
         <h2 style={{ margin: 0 }}>Voz y pronunciación</h2>
         <div className="field">
           <label>Voz en inglés</label>
+          {fr && <div className="small muted">En el curso de francés se usa la voz francesa incluida en la app. Esta opción es para el inglés.</div>}
           <div className="row" style={{ gap: 8 }}>
             <select className="select" style={{ flex: 1 }} value={settings.voiceURI && settings.voiceURI !== BUILTIN_VOICE ? settings.voiceURI : ''} onChange={(e) => update({ voiceURI: e.target.value || undefined })}>
               <option value="">Voz natural de PolyMetrics (recomendada)</option>
@@ -217,7 +219,15 @@ export default function SettingsPage() {
               Debajo de cada palabra ves cómo suena. Fácil: escrita para hispanohablantes, la vocal con acento es la más fuerte. IPA: el alfabeto fonético de los diccionarios.
             </div>
             <div className="pron-sample">
-              I'm fine <Pron text="I'm fine" /> · kitchen <Pron text="kitchen" />
+              {fr ? (
+                <>
+                  bonjour <Pron text="bonjour" /> · la rue <Pron text="la rue" />
+                </>
+              ) : (
+                <>
+                  I'm fine <Pron text="I'm fine" /> · kitchen <Pron text="kitchen" />
+                </>
+              )}
             </div>
           </div>
           <div className="segmented" role="radiogroup" aria-label="Pronunciación escrita">

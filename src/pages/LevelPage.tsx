@@ -1,6 +1,8 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Award, BookMarked, CheckCircle2, ChevronRight, MessageSquare, Puzzle } from 'lucide-react';
-import { CATEGORY_LABEL, getLevel } from '../content';
+import { CATEGORY_LABEL } from '../content';
+import { useCourse } from '../lib/course';
+import { BluStage } from '../components/Slime';
 import type { UnitCategory } from '../content/types';
 import { levelStats, unitSteps } from '../lib/stats';
 import { unitStatus, useProgress } from '../store/progress';
@@ -10,9 +12,10 @@ const CAT_ICON: Record<UnitCategory, typeof Puzzle> = { grammar: Puzzle, vocabul
 
 export default function LevelPage() {
   const { levelId = 'A1' } = useParams();
-  const level = getLevel(levelId);
+  const course = useCourse();
+  const level = course.getLevel(levelId);
   const units = useProgress((s) => s.units);
-  const levelExam = useProgress((s) => (level ? s.levelExams[level.id] : undefined));
+  const levelExam = useProgress((s) => (level ? s.levelExams[course.key(level.id)] : undefined));
   const navigate = useNavigate();
   if (!level) return <div className="page">Nivel no encontrado.</div>;
   const st = levelStats(level, units);
@@ -41,7 +44,7 @@ export default function LevelPage() {
           </div>
           <ProgressBar value={st.ratio} color={level.color} />
         </div>
-        <button className={`btn${st.passed === st.total ? ' btn-primary' : ''}`} onClick={() => navigate(`/level/${level.id}/exam`)} title="Evalúa todo el nivel">
+        <button className={`btn${st.total && st.passed === st.total ? ' btn-primary' : ''}`} disabled={!st.total} onClick={() => navigate(`/level/${level.id}/exam`)} title="Evalúa todo el nivel">
           <Award size={18} /> Examen final {level.id}
         </button>
       </div>
@@ -49,6 +52,12 @@ export default function LevelPage() {
         <div className="small muted" style={{ marginTop: -14, marginBottom: 20 }}>
           Examen final: mejor nota {pct(levelExam.best)} {levelExam.passedAt ? '· ✅ aprobado' : ''}
         </div>
+      )}
+
+      {!level.units.length && (
+        <BluStage mood="happy" size={150} className="level-soon-stage">
+          Los temas de {level.id} en {course.langName} están en camino. Mientras tanto, sigue con los niveles anteriores.
+        </BluStage>
       )}
 
       <div className="stack" style={{ gap: 10 }}>

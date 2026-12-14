@@ -19,7 +19,8 @@
     "dist:dir": "npm run build && electron-builder --win --dir --publish never",
     "test:tts": "node scripts/tts-smoke.cjs",
     "speech:texts": "tsx scripts/export-speech-texts.ts .speech/texts.json",
-    "speech:generate": "python scripts/generate_speech.py .speech/texts.json public/speech"
+    "speech:generate": "python scripts/generate_speech.py .speech/texts.json public/speech",
+    "pron:fr": "tsx scripts/export-french-words.ts .speech/fr-words.json && python scripts/build_french_pron.py .speech/fr-words.json src/content/fr/pron.json"
   },
   "build": {
     "appId": "com.englishmetrics.app",

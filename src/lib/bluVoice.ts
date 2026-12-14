@@ -1,14 +1,14 @@
 // Plays Blu's voice. The lines themselves are in bluLines.ts.
 import { useEffect, useState } from 'react';
 import { useProgress } from '../store/progress';
-import { isSpeaking } from './speech';
-import { BLU_LINES, bluKey, type BluCue, type BluLine } from './bluLines';
+import { getSpeechLanguage, isSpeaking } from './speech';
+import { BLU_LINES, BLU_LINES_FR, bluLineKey, type BluCue, type BluLine } from './bluLines';
 
-export { BLU_ALL, BLU_LINES, bluKey, type BluCue, type BluLine } from './bluLines';
+export { BLU_ALL, BLU_ALL_FR, BLU_LINES, BLU_LINES_FR, bluKey, bluKeyFr, bluLineKey, type BluCue, type BluLine } from './bluLines';
 
-/** Picks a line for a moment. The same seed gives the same line. */
+/** Picks a line for a moment, in the language of the open course. The same seed gives the same line. */
 export function bluLine(cue: BluCue, seed = Math.floor(Math.random() * 1e6)): BluLine {
-  const list = BLU_LINES[cue];
+  const list = (getSpeechLanguage() === 'fr' ? BLU_LINES_FR : BLU_LINES)[cue];
   return list[Math.abs(Math.floor(seed)) % list.length];
 }
 
@@ -24,7 +24,7 @@ const setTalking = (on: boolean) => {
 /** True when Blu's voice is on in Ajustes. */
 export const bluVoiceOn = () => useProgress.getState().settings.bluVoice !== false;
 
-/** Blu says a line out loud. Never talks over the English audio of a lesson or a dictation. */
+/** Blu says a line out loud. Never talks over the audio of a lesson or a dictation. */
 export function bluSpeak(line: BluLine, force = false): void {
   if ((!force && !bluVoiceOn()) || typeof Audio === 'undefined') return;
   if (isSpeaking()) return;
@@ -32,7 +32,7 @@ export function bluSpeak(line: BluLine, force = false): void {
     current.pause();
     current = null;
   }
-  const audio = new Audio(`speech/${bluKey(line.en)}.ogg`);
+  const audio = new Audio(`speech/${bluLineKey(line)}.ogg`);
   const vol = useProgress.getState().settings.soundVolume ?? 0.6;
   audio.volume = Math.max(0.15, Math.min(1, 0.35 + vol * 0.75));
   current = audio;

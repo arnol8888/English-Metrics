@@ -25,8 +25,8 @@ export const LANGUAGES: LanguageInfo[] = [
     id: 'fr',
     name: 'Francés',
     native: 'Français',
-    ready: false,
-    blurb: 'En preparación. Muy pronto tendrá sus lecciones.',
+    ready: true,
+    blurb: 'Por niveles, de A1 a C2, con voz francesa y pronunciación escrita.',
     teacher: 'Tu maestro de francés',
   },
 ];

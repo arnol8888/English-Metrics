@@ -12,8 +12,19 @@
 //
 // English text is never handed to a Spanish (or any non-English) voice. When no English
 // voice exists, speak() returns 'no-voice' and the app shows how to install one.
+//
+// The French course works the same way with its own recordings (speech/fr-<key>.ogg, Kokoro's
+// French voice) and, as a fallback, a French voice installed in Windows. setSpeechLanguage()
+// says which course is open.
 import { useEffect, useState } from 'react';
-import { speechKey, spokenText } from './speechKey';
+import { audioKey, spokenText, type SpeechLang } from './speechKey';
+
+let speechLang: SpeechLang = 'en';
+/** The course that is open decides the language of every sentence read aloud. */
+export function setSpeechLanguage(lang: SpeechLang) {
+  speechLang = lang;
+}
+export const getSpeechLanguage = () => speechLang;
 
 /** Settings value for the built-in voice (also the default when nothing is saved). */
 export const BUILTIN_VOICE = 'builtin';
@@ -38,6 +49,8 @@ const bridge = (): TtsBridge | undefined =>
   typeof window !== 'undefined' ? (window as unknown as { englishMetrics?: { tts?: TtsBridge } }).englishMetrics?.tts : undefined;
 
 export const isEnglishLang = (lang: string | undefined) => !!lang && /^en([-_]|$)/i.test(lang.trim());
+export const isFrenchLang = (lang: string | undefined) => !!lang && /^fr([-_]|$)/i.test(lang.trim());
+const isLang = (code: SpeechLang, lang: string | undefined) => (code === 'fr' ? isFrenchLang(lang) : isEnglishLang(lang));
 
 const browserSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -65,28 +78,27 @@ function browserVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 function rank(v: EnglishVoice): number {
-  const us = /^en[-_]us/i.test(v.lang) ? 0 : /^en[-_]gb/i.test(v.lang) ? 1 : 2;
+  const us = /^(en[-_]us|fr[-_]fr)/i.test(v.lang) ? 0 : /^(en[-_]gb|fr[-_]ca)/i.test(v.lang) ? 1 : 2;
   return (v.engine === 'windows' ? 0 : 10) + us;
 }
 
-let voicesPromise: Promise<EnglishVoice[]> | null = null;
+const voicesPromise: Partial<Record<SpeechLang, Promise<EnglishVoice[]>>> = {};
 const webVoiceByKey = new Map<string, SpeechSynthesisVoice>();
 
-async function collectVoices(): Promise<EnglishVoice[]> {
+async function collectVoices(code: SpeechLang): Promise<EnglishVoice[]> {
   const list: EnglishVoice[] = [];
   const b = bridge();
   if (b) {
     try {
       for (const v of await b.voices()) {
-        if (isEnglishLang(v.lang)) list.push({ key: `win:${v.id}`, name: v.name, lang: v.lang, engine: 'windows' });
+        if (isLang(code, v.lang)) list.push({ key: `win:${v.id}`, name: v.name, lang: v.lang, engine: 'windows' });
       }
     } catch {
       /* Windows speech engine unavailable: use the browser voices */
     }
   }
-  webVoiceByKey.clear();
   for (const v of await browserVoices()) {
-    if (!isEnglishLang(v.lang)) continue;
+    if (!isLang(code, v.lang)) continue;
     const key = `web:${v.voiceURI}`;
     webVoiceByKey.set(key, v);
     list.push({ key, name: v.name, lang: v.lang, engine: 'browser' });
@@ -96,8 +108,13 @@ async function collectVoices(): Promise<EnglishVoice[]> {
 
 /** English voices only, best first. Cached; pass refresh=true after the user installs a voice. */
 export function englishVoices(refresh = false): Promise<EnglishVoice[]> {
-  if (!voicesPromise || refresh) voicesPromise = collectVoices();
-  return voicesPromise;
+  return systemVoices('en', refresh);
+}
+
+/** Voices installed on the computer for one language, best first. */
+export function systemVoices(code: SpeechLang, refresh = false): Promise<EnglishVoice[]> {
+  if (!voicesPromise[code] || refresh) voicesPromise[code] = collectVoices(code);
+  return voicesPromise[code]!;
 }
 
 /** Older settings stored a bare browser voiceURI; newer ones store the full key. */
@@ -173,7 +190,7 @@ export function stopSpeaking() {
 
 /** Plays the recording shipped with the app. Resolves false when there is none. */
 async function playBuiltin(text: string, rate: number, my: number): Promise<boolean> {
-  const audio = new Audio(`speech/${speechKey(text)}.ogg`);
+  const audio = new Audio(`speech/${audioKey(text, speechLang)}.ogg`);
   audio.preservesPitch = true;
   audio.playbackRate = Math.min(1.5, Math.max(0.5, rate));
   if (my !== token) return true;
@@ -222,17 +239,19 @@ export async function speak(
   stopSpeaking();
   const my = token;
   const rate = opts.rate ?? 0.95;
-  const wantsSystem = !!opts.voiceURI && opts.voiceURI !== BUILTIN_VOICE;
+  const lang = speechLang;
+  // The voice picked in Ajustes is an English one, so French always starts with its built-in voice.
+  const wantsSystem = lang === 'en' && !!opts.voiceURI && opts.voiceURI !== BUILTIN_VOICE;
 
   // 1. The built-in voice, unless the user picked a Windows voice in Settings
   if (!wantsSystem && (await playBuiltin(text, rate, my))) return 'ok';
   if (my !== token) return 'ok';
 
-  // 2. An English voice installed in Windows
+  // 2. A voice of the right language installed in Windows
   const spoken = spokenText(text);
-  const voices = await englishVoices();
+  const voices = await systemVoices(lang);
   if (my !== token) return 'ok';
-  const voice = pickVoice(voices, opts.voiceURI);
+  const voice = lang === 'en' ? pickVoice(voices, opts.voiceURI) : voices[0];
   if (voice) {
     const r = await speakSystem(spoken, voice, voices, rate, my);
     if (r === 'ok' || !wantsSystem) return r;

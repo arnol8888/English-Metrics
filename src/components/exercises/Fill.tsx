@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FillExercise } from '../../content/types';
 import { gradeTyped } from '../../lib/grading';
-import { isKnownWord } from '../../lib/wordlist';
+import { knownWordIn } from '../../lib/wordlist';
+import { useLang } from '../../lib/course';
 import { rich } from '../../lib/format';
 import type { ExerciseProps } from './types';
+import AccentBar from '../AccentBar';
 
 export default function Fill({ ex, locked, reveal, checkLabel, onSubmit }: ExerciseProps<FillExercise>) {
   const [val, setVal] = useState('');
+  const lang = useLang();
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
 
@@ -14,7 +17,7 @@ export default function Fill({ ex, locked, reveal, checkLabel, onSubmit }: Exerc
     if (!val.trim() || locked) return;
     onSubmit(credit, val.trim());
   };
-  const credit = gradeTyped(val, ex.answers, { mode: 'gap', isKnownWord });
+  const credit = gradeTyped(val, ex.answers, { mode: 'gap', isKnownWord: knownWordIn(lang) });
   const cls = `text-input${locked && reveal ? (credit === 1 ? ' correct' : credit ? ' close' : ' wrong') : ''}`;
   const parts = ex.q.split('___');
   const width = Math.max(110, Math.min(380, Math.max(...ex.answers.map((a) => a.length)) * 14 + 40));
@@ -48,6 +51,7 @@ export default function Fill({ ex, locked, reveal, checkLabel, onSubmit }: Exerc
           {input}
         </>
       )}
+      <AccentBar input={ref} value={val} onChange={setVal} disabled={locked} />
       {!locked && (
         <div className="exercise-actions">
           <button className="btn btn-ghost" onClick={() => onSubmit(0, '')} title="Deja la pregunta en blanco y pierdes el punto">

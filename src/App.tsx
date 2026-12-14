@@ -17,10 +17,10 @@ import SettingsPage from './pages/SettingsPage';
 import SyllabusPage from './pages/SyllabusPage';
 import PracticePage from './pages/PracticePage';
 import LanguagePicker from './pages/LanguagePicker';
-import FrenchHome from './pages/FrenchHome';
 import { NoEnglishVoiceToast } from './components/VoiceNotice';
 import { useProgress } from './store/progress';
 import { startMotion } from './lib/motion';
+import { setSpeechLanguage } from './lib/speech';
 
 /** Light or dark, from Ajustes. Dark is the default. */
 function useTheme() {
@@ -45,21 +45,8 @@ function useMotion() {
   useEffect(() => startMotion(), []);
 }
 
-/** French has no lessons yet: its home page and Ajustes. */
-function FrenchScreens() {
-  const { pathname } = useLocation();
-  return (
-    <div className="screen" key={`fr${pathname}`}>
-      <Routes>
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<FrenchHome />} />
-      </Routes>
-    </div>
-  );
-}
-
 /** Pages fade and rise in when you move between sections. */
-function Screens() {
+function Screens({ english }: { english: boolean }) {
   const { pathname } = useLocation();
   const key = pathname.split('/').slice(0, 3).join('/');
   return (
@@ -74,9 +61,13 @@ function Screens() {
         <Route path="/vocab" element={<VocabPage />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice/:mode" element={<PracticePage />} />
-        <Route path="/subtitles" element={<SubtitlesPage />} />
-        <Route path="/subtitles/:id" element={<SubtitleEpisodePage />} />
-        <Route path="/subtitles/:id/:tab" element={<SubtitleEpisodePage />} />
+        {english && (
+          <>
+            <Route path="/subtitles" element={<SubtitlesPage />} />
+            <Route path="/subtitles/:id" element={<SubtitleEpisodePage />} />
+            <Route path="/subtitles/:id/:tab" element={<SubtitleEpisodePage />} />
+          </>
+        )}
         <Route path="/placement" element={<PlacementPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/syllabus" element={<SyllabusPage />} />
@@ -91,6 +82,8 @@ export default function App() {
   useTheme();
   useMotion();
   const language = useProgress((s) => s.settings.language);
+  // Set while rendering, so that anything the pages say on mount already uses the right voice.
+  setSpeechLanguage(language ?? 'en');
   if (!language) {
     return (
       <HashRouter>
@@ -118,7 +111,7 @@ export default function App() {
         <Sidebar />
         <main className="main" id="main-scroll">
           <ScrollTop />
-          {language === 'fr' ? <FrenchScreens /> : <Screens />}
+          <Screens english={language === 'en'} />
         </main>
         <ScrollRail />
         <NoEnglishVoiceToast />

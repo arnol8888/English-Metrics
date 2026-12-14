@@ -1,4 +1,5 @@
-import { LEVELS } from '../content';
+import { levelsFor } from '../content';
+import type { LearnLanguage } from '../store/progress';
 import type { Level, Unit } from '../content/types';
 import type { UnitProgress } from '../store/progress';
 
@@ -12,14 +13,16 @@ export function levelStats(level: Level, units: Record<string, UnitProgress>) {
   return { total, passed, started, ratio: total ? passed / total : 0 };
 }
 
-export function overallStats(units: Record<string, UnitProgress>) {
-  const total = LEVELS.reduce((n, l) => n + l.units.length, 0);
-  const passed = Object.values(units).filter((u) => u.passedAt).length;
+export function overallStats(units: Record<string, UnitProgress>, lang: LearnLanguage = 'en') {
+  const all = levelsFor(lang).flatMap((l) => l.units);
+  const total = all.length;
+  const passed = all.filter((u) => units[u.id]?.passedAt).length;
   return { total, passed, ratio: total ? passed / total : 0 };
 }
 
 /** First unit not yet passed, starting from a level (default: the first). */
-export function nextRecommended(units: Record<string, UnitProgress>, fromLevel?: string) {
+export function nextRecommended(units: Record<string, UnitProgress>, fromLevel?: string, lang: LearnLanguage = 'en') {
+  const LEVELS = levelsFor(lang);
   const start = Math.max(0, LEVELS.findIndex((l) => l.id === fromLevel));
   for (const l of LEVELS.slice(start)) {
     const u = l.units.find((x) => !units[x.id]?.passedAt);

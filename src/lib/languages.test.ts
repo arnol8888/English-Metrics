@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES, languageInfo } from './languages';
 
 describe('languages', () => {
-  it('offers English with lessons and French as coming soon', () => {
+  it('offers English and French, both with lessons', () => {
     expect(LANGUAGES.map((l) => [l.id, l.ready])).toEqual([
       ['en', true],
-      ['fr', false],
+      ['fr', true],
     ]);
   });
 

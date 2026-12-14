@@ -1,10 +1,13 @@
-// Blu speaks English. Every line is short, simple English with a Spanish translation, and is
+// Blu speaks English (and French in the French course). Every line is short, simple English with a Spanish translation, and is
 // recorded at build time with Blu's own voice (scripts/generate_speech.py) into speech/blu-<key>.ogg.
 import { speechKey } from './speechKey';
 
 export interface BluLine {
+  /** What Blu says: English, or French in the French course (see `lang`). */
   en: string;
   es: string;
+  /** Set on French lines. */
+  lang?: 'fr';
 }
 
 export type BluCue =
@@ -22,13 +25,11 @@ export type BluCue =
   | 'retry'
   | 'passed'
   | 'failed'
-  | 'pickLanguage'
-  | 'frenchSoon';
+  | 'pickLanguage';
 
 /** Written for this app. */
 export const BLU_LINES: Record<BluCue, BluLine[]> = {
   pickLanguage: [{ en: 'Hi! Which language do you want to learn?', es: '¡Hola! ¿Qué idioma quieres aprender?' }],
-  frenchSoon: [{ en: "French is coming soon. I'm getting it ready!", es: 'El francés llega pronto. ¡Lo estoy preparando!' }],
   hello: [{ en: "Hi! I'm Blu. Let's learn English together!", es: '¡Hola! Soy Blu. ¡Aprendamos inglés juntos!' }],
   welcomeBack: [
     { en: 'Welcome back! Ready to practice?', es: '¡Bienvenido de nuevo! ¿Listo para practicar?' },
@@ -97,8 +98,85 @@ export const BLU_LINES: Record<BluCue, BluLine[]> = {
   ],
 };
 
-/** Every line Blu can say, for the recording script. */
+/** In the French course Blu speaks French. Short, simple French, written for this app. */
+const FR: Record<BluCue, [string, string][]> = {
+  pickLanguage: [['Salut ! Quelle langue veux-tu apprendre ?', '¡Hola! ¿Qué idioma quieres aprender?']],
+  hello: [["Salut ! Je suis Blu. Apprenons le français ensemble !", '¡Hola! Soy Blu. ¡Aprendamos francés juntos!']],
+  welcomeBack: [
+    ['Bon retour ! Prêt à pratiquer ?', '¡Bienvenido de nuevo! ¿Listo para practicar?'],
+    ['Re-bonjour ! On continue ?', '¡Hola otra vez! ¿Seguimos?'],
+    ['Coucou ! Content de te revoir.', '¡Hola! Qué gusto verte otra vez.'],
+  ],
+  correct: [
+    ['Bravo !', '¡Bravo!'],
+    ['Excellent !', '¡Excelente!'],
+    ['Parfait !', '¡Perfecto!'],
+    ['Très bien !', '¡Muy bien!'],
+    ["C'est ça !", '¡Eso es!'],
+    ['Super !', '¡Súper!'],
+    ['Bien joué !', '¡Bien hecho!'],
+  ],
+  close: [
+    ["Presque ! Vérifie l'orthographe.", '¡Casi! Revisa la ortografía.'],
+    ['Tout près ! Regarde les accents.', '¡Muy cerca! Fíjate en los acentos.'],
+    ["Tu y es presque !", '¡Ya casi lo tienes!'],
+  ],
+  wrong: [
+    ['Bien essayé ! On continue.', '¡Buen intento! Sigamos.'],
+    ["Ce n'est pas grave. La prochaine fois !", 'No pasa nada. ¡La próxima vez!'],
+    ['Pas tout à fait. Regarde la réponse.', 'No exactamente. Mira la respuesta.'],
+  ],
+  skip: [
+    ["Pas de souci. Maintenant, tu sais.", 'No te preocupes. Ahora ya lo sabes.'],
+    ["D'accord. On l'apprend ensemble.", 'De acuerdo. Lo aprendemos juntos.'],
+  ],
+  streak: [
+    ['Tu es en feu !', '¡Estás que ardes!'],
+    ['Quelle série ! Continue !', '¡Qué racha! ¡Sigue así!'],
+    ['Rien ne peut t’arrêter !', '¡Nada te detiene!'],
+  ],
+  hint: [
+    ['Voici un petit indice.', 'Aquí tienes una pequeña pista.'],
+    ["Besoin d'aide ? Voici un indice.", '¿Necesitas ayuda? Aquí tienes una pista.'],
+    ['Je vais t’aider.', 'Te voy a ayudar.'],
+  ],
+  poke: [
+    ['Tu peux le faire !', '¡Tú puedes!'],
+    ["C'est en forgeant qu'on devient forgeron !", '¡La práctica hace al maestro!'],
+    ["Apprendre, c'est amusant !", '¡Aprender es divertido!'],
+    ['Continue, tu te débrouilles bien !', '¡Sigue así, lo haces muy bien!'],
+    ['Un peu mieux chaque jour !', '¡Un poco mejor cada día!'],
+  ],
+  great: [
+    ['Un travail incroyable ! Tu es une star !', '¡Trabajo increíble! ¡Eres una estrella!'],
+    ['Fantastique ! Tu maîtrises bien ça.', '¡Fantástico! Dominas bien esto.'],
+  ],
+  good: [
+    ['Bon travail ! Pratique encore un peu.', '¡Buen trabajo! Practica un poco más.'],
+    ['Bien joué ! Tu progresses.', '¡Bien hecho! Estás progresando.'],
+  ],
+  retry: [
+    ['Ne lâche rien ! On réessaie.', '¡No te rindas! Intentémoslo otra vez.'],
+    ["Ce n'est pas grave. On pratique ensemble.", 'No pasa nada. Practicamos juntos.'],
+  ],
+  passed: [
+    ['Tu as réussi ! Félicitations !', '¡Aprobaste! ¡Felicidades!'],
+    ["Félicitations ! Tu as réussi l'examen !", '¡Felicidades! ¡Aprobaste el examen!'],
+  ],
+  failed: [
+    ['Continue à étudier. Tu peux le faire !', 'Sigue estudiando. ¡Tú puedes!'],
+    ['Presque ! Révise et réessaie.', '¡Ya casi! Repasa y vuelve a intentarlo.'],
+  ],
+};
+
+export const BLU_LINES_FR: Record<BluCue, BluLine[]> = Object.fromEntries(
+  Object.entries(FR).map(([cue, list]) => [cue, list.map(([fr, es]) => ({ en: fr, es, lang: 'fr' as const }))]),
+) as Record<BluCue, BluLine[]>;
+
+/** Every English line Blu can say, for the recording script. */
 export const BLU_ALL: BluLine[] = Object.values(BLU_LINES).flat();
+/** Every French line Blu can say. */
+export const BLU_ALL_FR: BluLine[] = Object.values(BLU_LINES_FR).flat();
 
 /**
  * File key for one of Blu's lines. Blu has its own voice, so its files have their own names.
@@ -106,3 +184,7 @@ export const BLU_ALL: BluLine[] = Object.values(BLU_LINES).flat();
  */
 export const BLU_VOICE_VERSION = 2;
 export const bluKey = (en: string) => `blu${BLU_VOICE_VERSION}-${speechKey(en)}`;
+/** File key for a French line of Blu. */
+export const bluKeyFr = (fr: string) => `blu${BLU_VOICE_VERSION}-fr-${speechKey(fr)}`;
+/** File key for any line. */
+export const bluLineKey = (line: BluLine) => (line.lang === 'fr' ? bluKeyFr(line.en) : bluKey(line.en));

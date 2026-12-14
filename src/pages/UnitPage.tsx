@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
-import { CATEGORY_LABEL, getUnit, levelOfUnit, nextUnit } from '../content';
+import { CATEGORY_LABEL, getUnit, langOfUnit, levelOfUnit, nextUnit } from '../content';
 import LessonView from '../components/LessonView';
 import VocabList from '../components/VocabList';
 import Flashcards from '../components/Flashcards';
@@ -56,7 +56,7 @@ export default function UnitPage() {
         <>
           <Teacher mood="idle" compact>
             En este tema vas a aprender a: <strong>{unit.goal}</strong>
-            <div className="small muted" style={{ marginTop: 4 }}>Toca el altavoz junto a cada ejemplo para escucharlo en inglés.</div>
+            <div className="small muted" style={{ marginTop: 4 }}>Toca el altavoz junto a cada ejemplo para escucharlo en {langOfUnit(unit) === 'fr' ? 'francés' : 'inglés'}.</div>
           </Teacher>
           <LessonView unit={unit} />
           <NextStepBar
